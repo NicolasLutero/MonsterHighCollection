@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monster High Collection</title>
+
+    <link rel="stylesheet" th:href="@{/css/consulta.css}">
+</head>
+
+<body>
+
+<main>
+
+    <!-- Carrossel -->
+    <section class="carousel" aria-label="Destaques">
+
+        <div class="carousel-track">
+
+            <div class="carousel-slide">
+                <img th:src="@{/img/Coraline Jones.jpg}" alt="Destaque 1">
+            </div>
+
+            <div class="carousel-slide">
+                <img th:src="@{/img/Pennywise.jpg}" alt="Destaque 2">
+            </div>
+
+            <div class="carousel-slide">
+                <img th:src="@{/img/Skeletor.jpg}" alt="Destaque 3">
+            </div>
+
+            <div class="carousel-slide">
+                <img th:src="@{/img/Buffy Summers e Angel.jpg}" alt="Destaque 4">
+            </div>
+
+            <div class="carousel-slide">
+                <img th:src="@{/img/Drácula, Múmia e Frankenstein.jpg}" alt="Destaque 5">
+            </div>
+
+        </div>
+
+        <button class="carousel-button prev"
+                aria-label="Imagem anterior">
+            &#10094;
+        </button>
+
+        <button class="carousel-button next"
+                aria-label="Próxima imagem">
+            &#10095;
+        </button>
+
+        <div class="carousel-indicators"></div>
+
+    </section>
+
+
+    <!-- Busca -->
+    <section class="search-section">
+
+        <h2>Buscar</h2>
+
+        <div class="filters">
+
+            <!-- Ano -->
+            <div class="filter">
+
+                <button class="filter-header"
+                        type="button"
+                        data-target="year-options">
+
+                    <span>Ano</span>
+                    <span class="arrow">▼</span>
+
+                </button>
+
+                <div class="filter-options" id="year-options">
+                    <div id="years-container"></div>
+                </div>
+
+            </div>
+
+
+            <!-- Obra -->
+            <div class="filter">
+
+                <button class="filter-header"
+                        type="button"
+                        data-target="work-options">
+
+                    <span>Obra</span>
+                    <span class="arrow">▼</span>
+
+                </button>
+
+                <div class="filter-options" id="work-options">
+                    <div id="works-container"></div>
+                </div>
+
+            </div>
+
+
+            <!-- Linha -->
+            <div class="filter">
+
+                <button class="filter-header"
+                        type="button"
+                        data-target="line-options">
+
+                    <span>Linhas</span>
+                    <span class="arrow">▼</span>
+
+                </button>
+
+                <div class="filter-options" id="line-options">
+                    <div id="lines-container"></div>
+                </div>
+
+            </div>
+
+
+            <!-- Personagem -->
+            <div class="filter">
+
+                <button class="filter-header"
+                        type="button"
+                        data-target="character-options">
+
+                    <span>Personagem</span>
+                    <span class="arrow">▼</span>
+
+                </button>
+
+                <div class="filter-options" id="character-options">
+                    <div id="characters-container"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="selected-info">
+
+            <strong>Anos:</strong>
+            <span id="selected-years">Nenhum</span>
+
+            <br>
+
+            <strong>Obras:</strong>
+            <span id="selected-works">Todas</span>
+
+        </div>
+
+
+        <!-- Catálogo -->
+        <section class="catalog-section">
+
+            <h2>Bonecas</h2>
+
+            <div id="dolls-container"
+                 class="dolls-grid">
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+
+<script th:src="@{/js/consulta.js}"></script>
+
+</body>
+</html>
