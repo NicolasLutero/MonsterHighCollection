@@ -5,81 +5,69 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class ConsultaService {
+public class ConsultorBoneca {
+
+    private final DaoAcessorio daoAcessorio;
+    private final DaoBoneca daoBoneca;
+    private final DaoLance daoLance;
+    private final DaoLinha daoLinha;
+    private final DaoObra daoObra;
+    private final DaoPersonagem daoPersonagem;
+
+    public ConsultorBoneca(
+            DaoAcessorio daoAcessorio,
+            DaoBoneca daoBoneca,
+            DaoLance daoLance,
+            DaoLinha daoLinha,
+            DaoObra daoObra,
+            DaoPersonagem daoPersonagem) {
+
+        this.daoAcessorio = daoAcessorio;
+        this.daoBoneca = daoBoneca;
+        this.daoLance = daoLance;
+        this.daoLinha = daoLinha;
+        this.daoObra = daoObra;
+        this.daoPersonagem = daoPersonagem;
+    }
 
     public List<Integer> listarAnos() {
-        return List.of(
-                2010,
-                2011,
-                2014,
-                2015,
-                2016
-        );
+        return daoLinha.getAnosLinhas();
     }
 
     public List<String> listarObrasLinhaAno(List<Integer> anos) {
 
         if (anos == null || anos.isEmpty()) {
-            return List.of(
-                    "New Ghoul at School",
-                    "School's Out",
-                    "Frights, Camera, Action!",
-                    "Haunted",
-                    "Boo York, Boo York",
-                    "Welcome to Monster High"
-            );
+            return daoObra.getAllNome();
         }
 
-        return List.of(
-                "New Ghoul at School",
-                "School's Out"
-        );
+        return daoObra.getByLinhaNosAnos(anos);
     }
 
     public List<String> listarLinhasObras(List<String> obras) {
 
         if (obras == null || obras.isEmpty()) {
-            return List.of(
-                    "Signature",
-                    "School's Out",
-                    "Haunted",
-                    "Boo York",
-                    "Welcome to Monster High"
-            );
+            return daoLinha.getAllNome();
         }
 
-        return List.of(
-                "Signature",
-                "Haunted"
-        );
+        return daoLinha.getByObras(obras);
     }
 
     public List<String> listarPersonagensLinhas(List<String> linhas) {
 
         if (linhas == null || linhas.isEmpty()) {
-            return List.of(
-                    "Frankie Stein",
-                    "Draculaura",
-                    "Clawdeen Wolf",
-                    "Lagoona Blue",
-                    "Cleo de Nile"
-            );
+            return daoPersonagem.getAllNome();
         }
 
-        return List.of(
-                "Frankie Stein",
-                "Draculaura"
-        );
+        return daoPersonagem.getByLinhas(linhas);
     }
 
     public List<String> listarBonecasLinhasPersonagens(
             List<String> linhas,
             List<String> personagens) {
 
-        return List.of(
-                "Frankie Stein - Signature",
-                "Draculaura - Signature",
-                "Clawdeen Wolf - Signature"
+        return daoBoneca.getByLinhasAndPersonagens(
+                linhas,
+                personagens
         );
     }
 }
