@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class ConsultorBoneca {
+public class ConsultaService {
 
     private final DaoAcessorio daoAcessorio;
     private final DaoBoneca daoBoneca;
