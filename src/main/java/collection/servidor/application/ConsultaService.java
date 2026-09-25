@@ -1,5 +1,11 @@
 package collection.servidor.application;
 
+import collection.servidor.infrastructure.DaoAcessorio;
+import collection.servidor.infrastructure.DaoBoneca;
+import collection.servidor.infrastructure.DaoLance;
+import collection.servidor.infrastructure.DaoLinha;
+import collection.servidor.infrastructure.DaoObra;
+import collection.servidor.infrastructure.DaoPersonagem;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,7 +20,7 @@ public class ConsultaService {
     private final DaoObra daoObra;
     private final DaoPersonagem daoPersonagem;
 
-    public ConsultorBoneca(
+    public ConsultaService(
             DaoAcessorio daoAcessorio,
             DaoBoneca daoBoneca,
             DaoLance daoLance,
