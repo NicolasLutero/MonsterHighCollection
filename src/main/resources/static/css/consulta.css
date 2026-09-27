@@ -291,6 +291,46 @@ main {
 }
 
 @media (max-width: 600px) {
+
+    .carousel {
+        height: 45vw;
+        min-height: 180px;
+    }
+
+    .carousel-button {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+    }
+
+    .carousel-button.prev {
+        left: 10px;
+    }
+
+    .carousel-button.next {
+        right: 10px;
+    }
+
+    /* Filtros ocupam toda a largura disponível */
+    .filters {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter {
+        width: 100%;
+        max-width: none;
+    }
+
+    .filter-header {
+        width: 100%;
+    }
+
+    .filter-options {
+        width: 100%;
+    }
+
     .dolls-grid {
         grid-template-columns: 1fr;
     }
