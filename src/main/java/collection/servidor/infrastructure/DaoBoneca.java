@@ -6,17 +6,23 @@ package collection.servidor.infrastructure;
 
 import collection.servidor.domain.Boneca;
 import collection.servidor.domain.Linha;
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  *
  * @author henri
  */
+@Repository
 public class DaoBoneca {
     
-    private Connection connection; 
+    private final Connection connection;
     private DaoLinha linhaDAO;
     
     public DaoBoneca(Connection connection) {
@@ -29,7 +35,7 @@ public class DaoBoneca {
         String sql = """
             INSERT INTO boneca (nome, idmh_linha, valor_estimado)
             VALUES (?, ?, ?)
-            RETURNING idmh         
+            RETURNING idmh
         """;
         
         PreparedStatement statement = 
@@ -113,6 +119,93 @@ public class DaoBoneca {
         result.close();
         statement.close();
         
+        return bonecas;
+    }
+
+    public List<Map<String, Object>> getByLinhasAndPersonagens(
+            List<String> linhas,
+            List<String> personagens) throws SQLException {
+
+        String sql = """
+            SELECT
+                b.idmh,
+                b.nome,
+                l.nome AS linha,
+                ARRAY_AGG(DISTINCT p.nome ORDER BY p.nome) AS personagens,
+                b.valor_estimado
+            FROM boneca AS b
+    
+            LEFT JOIN linha AS l
+                ON l.idmh = b.linha
+    
+            LEFT JOIN boneca_personagem AS bp
+                ON bp.boneca_id = b.idmh
+    
+            LEFT JOIN personagem AS p
+                ON p.idmh = bp.personagem_id
+    
+            WHERE (? = '{}' OR l.nome = ANY(?))
+              AND (? = '{}' OR p.nome = ANY(?))
+    
+            GROUP BY
+                b.idmh,
+                b.nome,
+                l.nome,
+                b.valor_estimado
+    
+            ORDER BY b.nome
+        """;
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+
+        Array sqlLinhas = connection.createArrayOf(
+                "text",
+                linhas.toArray()
+        );
+
+        Array sqlPersonagens = connection.createArrayOf(
+                "text",
+                personagens.toArray()
+        );
+
+        statement.setArray(1, sqlLinhas);
+        statement.setArray(2, sqlLinhas);
+        statement.setArray(3, sqlPersonagens);
+        statement.setArray(4, sqlPersonagens);
+
+        ResultSet result = statement.executeQuery();
+
+        List<Map<String, Object>> bonecas = new ArrayList<>();
+
+        while (result.next()) {
+            Map<String, Object> boneca = new HashMap<>();
+
+            boneca.put("idmh", result.getInt("idmh"));
+            boneca.put("nome", result.getString("nome"));
+            boneca.put("linha", result.getString("linha"));
+
+            Array arrayPersonagens = result.getArray("personagens");
+
+            if (arrayPersonagens != null) {
+                boneca.put(
+                        "personagens",
+                        Arrays.asList((String[]) arrayPersonagens.getArray())
+                );
+            } else {
+                boneca.put("personagens", List.of("Sem Personagem Associado"));
+            }
+
+            boneca.put(
+                    "valor_estimado",
+                    result.getObject("valor_estimado")
+            );
+
+            bonecas.add(boneca);
+        }
+
+        result.close();
+        statement.close();
+
         return bonecas;
     }
 }

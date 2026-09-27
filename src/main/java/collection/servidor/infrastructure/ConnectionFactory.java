@@ -2,6 +2,8 @@ package collection.servidor.infrastructure;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 import java.io.File;
 import java.io.IOException;
@@ -10,11 +12,13 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 
+@Configuration
 public class ConnectionFactory {
 
     private static final String CONFIG_PATH =
             "src/main/java/collection/servidor/infrastructure/connection_config.json";
 
+    @Bean
     public static Connection getConnection() throws SQLException {
         Map<String, String> config = carregarConfiguracao();
 

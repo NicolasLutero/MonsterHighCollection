@@ -5,6 +5,8 @@
 package collection.servidor.infrastructure;
 
 import collection.servidor.domain.Personagem;
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.List;
  *
  * @author henri
  */
+@Repository
 public class DaoPersonagem {
 
     private Connection connection;
@@ -94,6 +97,71 @@ public class DaoPersonagem {
                     result.getInt("idmh"),
                     result.getString("nome")
             ));
+        }
+
+        result.close();
+        statement.close();
+
+        return personagens;
+    }
+
+    public List<String> getAllNome() throws SQLException {
+
+        String sql = """
+            SELECT DISTINCT p.nome
+            FROM personagem p
+            ORDER BY p.nome
+        """;
+
+        Statement statement = connection.createStatement();
+        ResultSet result = statement.executeQuery(sql);
+
+        List<String> personagens = new ArrayList<>();
+
+        while (result.next()) {
+            personagens.add(result.getString("nome"));
+        }
+
+        result.close();
+        statement.close();
+
+        return personagens;
+    }
+
+    public List<String> getByLinhas(List<String> linhas) throws SQLException {
+
+        if (linhas == null || linhas.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        String placeholders = String.join(", ",
+                java.util.Collections.nCopies(linhas.size(), "?"));
+
+        String sql = """
+            SELECT DISTINCT p.nome
+            FROM linha AS l
+            INNER JOIN boneca AS b ON b.linha = l.idmh
+            INNER JOIN boneca_personagem AS bp
+                ON bp.boneca_id = b.idmh
+            INNER JOIN personagem AS p
+                ON bp.personagem_id = p.idmh
+            WHERE l.nome IN (%s)
+            ORDER BY p.nome
+        """.formatted(placeholders);
+
+        PreparedStatement statement =
+                connection.prepareStatement(sql);
+
+        for (int i = 0; i < linhas.size(); i++) {
+            statement.setString(i + 1, linhas.get(i));
+        }
+
+        ResultSet result = statement.executeQuery();
+
+        List<String> personagens = new ArrayList<>();
+
+        while (result.next()) {
+            personagens.add(result.getString("nome"));
         }
 
         result.close();

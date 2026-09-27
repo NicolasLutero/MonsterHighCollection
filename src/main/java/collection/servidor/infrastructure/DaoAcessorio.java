@@ -6,6 +6,8 @@ package collection.servidor.infrastructure;
 
 import collection.servidor.domain.Acessorio;
 import collection.servidor.domain.Boneca;
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.List;
  *
  * @author henri
  */
+@Repository
 public class DaoAcessorio {
     
     private Connection connection;

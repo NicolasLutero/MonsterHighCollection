@@ -5,6 +5,8 @@
 package collection.servidor.infrastructure;
 
 import collection.servidor.domain.Lance;
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import java.util.List;
  *
  * @author henri
  */
+@Repository
 public class DaoLance {
     
     private Connection connection;

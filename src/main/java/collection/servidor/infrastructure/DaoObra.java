@@ -5,6 +5,8 @@
 package collection.servidor.infrastructure;
 
 import collection.servidor.domain.Obra;
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.List;
  *
  * @author henri
  */
+@Repository
 public class DaoObra {
     
     private Connection connection;
@@ -102,6 +105,68 @@ public class DaoObra {
         result.close();
         statement.close();
         
+        return obras;
+    }
+
+    public List<String> getAllNome() throws SQLException {
+
+        String sql = """
+            SELECT DISTINCT o.titulo
+            FROM obra o
+            ORDER BY o.titulo
+        """;
+
+        Statement statement = connection.createStatement();
+        ResultSet result = statement.executeQuery(sql);
+
+        List<String> obras = new ArrayList<>();
+
+        while (result.next()) {
+            obras.add(result.getString("titulo"));
+        }
+
+        result.close();
+        statement.close();
+
+        return obras;
+    }
+
+    public List<String> getByLinhaNosAnos(List<Integer> anos) throws SQLException {
+
+        if (anos == null || anos.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        String placeholders = String.join(", ",
+                java.util.Collections.nCopies(anos.size(), "?"));
+
+        String sql = """
+            SELECT DISTINCT o.titulo
+            FROM obra o
+            JOIN linha_obra lo ON lo.obra_id = o.idmh
+            JOIN linha l ON l.idmh = lo.linha_id
+            WHERE l.ano IN (%s)
+            ORDER BY o.titulo
+        """.formatted(placeholders);
+
+        PreparedStatement statement =
+                connection.prepareStatement(sql);
+
+        for (int i = 0; i < anos.size(); i++) {
+            statement.setInt(i + 1, anos.get(i));
+        }
+
+        ResultSet result = statement.executeQuery();
+
+        List<String> obras = new ArrayList<>();
+
+        while (result.next()) {
+            obras.add(result.getString("titulo"));
+        }
+
+        result.close();
+        statement.close();
+
         return obras;
     }
 }
