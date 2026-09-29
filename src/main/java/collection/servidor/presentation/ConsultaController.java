@@ -28,26 +28,26 @@ public class ConsultaController {
     @PostMapping("/obras")
     @ResponseBody
     public Object listarObras(@RequestBody DadosConsulta dados) {
-        return consultaService.listarObrasLinhaAno(dados.anos());
+        return consultaService.listarObrasColecaoAno(dados.anos());
     }
 
-    @PostMapping("/linhas")
+    @PostMapping("/colecoes")
     @ResponseBody
-    public Object listarLinhas(@RequestBody DadosConsulta dados) {
-        return consultaService.listarLinhasObras(dados.obras());
+    public Object listarColecoes(@RequestBody DadosConsulta dados) {
+        return consultaService.listarColecoesObras(dados.obras());
     }
 
     @PostMapping("/personagens")
     @ResponseBody
     public Object listarPersonagens(@RequestBody DadosConsulta dados) {
-        return consultaService.listarPersonagensLinhas(dados.linhas());
+        return consultaService.listarPersonagensColecoes(dados.colecoes());
     }
 
     @PostMapping("/bonecas")
     @ResponseBody
     public Object listarBonecas(@RequestBody DadosConsulta dados) {
-        return consultaService.listarBonecasLinhasPersonagens(
-                dados.linhas(),
+        return consultaService.listarBonecasColecoesPersonagens(
+                dados.colecoes(),
                 dados.personagens()
         );
     }
@@ -55,7 +55,7 @@ public class ConsultaController {
     public record DadosConsulta(
             java.util.List<Integer> anos,
             java.util.List<String> obras,
-            java.util.List<String> linhas,
+            java.util.List<String> colecoes,
             java.util.List<String> personagens
     ) {}
 }

@@ -4,7 +4,7 @@
  */
 package collection.servidor.infrastructure;
 
-import collection.servidor.domain.Lance;
+import collection.servidor.domain.Oferta;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
@@ -17,20 +17,20 @@ import java.util.List;
  * @author henri
  */
 @Repository
-public class DaoLance {
+public class DaoOferta {
     
     private Connection connection;
     
-    public DaoLance(Connection connection) {
+    public DaoOferta(Connection connection) {
         this.connection = connection;
     }
     
-    public Lance create(double valor, LocalDate data) throws SQLException {
+    public Oferta create(double valor, LocalDate data) throws SQLException {
         
         String sql = """
-            INSERT INTO lance (valor, data_lance)
+            INSERT INTO oferta (valor, data)
             VALUES (?, ?)
-            RETURNING idmh         
+            RETURNING idmh
         """;
         
         PreparedStatement statement = 
@@ -47,14 +47,14 @@ public class DaoLance {
         result.close();
         statement.close();
         
-        return new Lance(idmh, valor, data);
+        return new Oferta(idmh, valor, data);
     }
     
-    public Lance getById(int idmh) throws SQLException {
+    public Oferta getByIdmh(int idmh) throws SQLException {
 
         String sql = """
-            SELECT idmh, valor, data_lance
-            FROM lance
+            SELECT idmh, valor, data
+            FROM oferta
             WHERE idmh = ?
         """;
 
@@ -71,45 +71,45 @@ public class DaoLance {
             return null;
         }
         
-        LocalDate dataLance = result.getDate("data_lance").toLocalDate();
+        LocalDate dataOferta = result.getDate("data").toLocalDate();
         
-        Lance lance = new Lance(
+        Oferta oferta = new Oferta(
                 result.getInt("idmh"),
                 result.getDouble("valor"),
-                dataLance
+                dataOferta
         );
 
         result.close();
         statement.close();
 
-        return lance;
+        return oferta;
     }
     
-    public List<Lance> getAll() throws SQLException {
+    public List<Oferta> getAll() throws SQLException {
         
         String sql = """
-            SELECT idmh, valor, data_lance
-            FROM lance
+            SELECT idmh, valor, data
+            FROM oferta
         """;
         
         Statement statement = connection.createStatement();
         ResultSet result = statement.executeQuery(sql);
         
-        List<Lance> lances = new ArrayList<>();
+        List<Oferta> ofertas = new ArrayList<>();
         
         while (result.next()) {
-            LocalDate dataLance = result.getDate("data_lance").toLocalDate();
-            lances.add(new Lance(
+            LocalDate dataOferta = result.getDate("data").toLocalDate();
+            ofertas.add(new Oferta(
                     result.getInt("idmh"),
                     result.getDouble("valor"),
-                    dataLance
+                    dataOferta
             ));
         }
         
         result.close();
         statement.close();
         
-        return lances;
+        return ofertas;
     }
 }
 

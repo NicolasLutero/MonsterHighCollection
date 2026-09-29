@@ -8,13 +8,13 @@ package collection.servidor.domain;
  *
  * @author henri
  */
-public class Linha {
+public class Colecao {
     private int idmh;
     private String geracao;
     private String nome;
     private int ano;
     
-    public Linha(int idmh, String geracao, String nome, int ano) {
+    public Colecao(int idmh, String geracao, String nome, int ano) {
         this.idmh = idmh;
         this.geracao = geracao;
         this.nome = nome;

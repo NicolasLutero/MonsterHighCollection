@@ -5,7 +5,7 @@
 package collection.servidor.infrastructure;
 
 import collection.servidor.domain.Boneca;
-import collection.servidor.domain.Linha;
+import collection.servidor.domain.Colecao;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
@@ -23,17 +23,17 @@ import java.util.Map;
 public class DaoBoneca {
     
     private final Connection connection;
-    private DaoLinha linhaDAO;
+    private DaoColecao colecaoDAO;
     
     public DaoBoneca(Connection connection) {
         this.connection = connection;
-        this.linhaDAO = new DaoLinha(connection);
+        this.colecaoDAO = new DaoColecao(connection);
     }
     
-    public Boneca create(String nome, int idmhLinha, double valorEstimado) throws SQLException {
+    public Boneca create(String nome, int colecaoIdmh, double valorEstimado) throws SQLException {
         
         String sql = """
-            INSERT INTO boneca (nome, idmh_linha, valor_estimado)
+            INSERT INTO boneca (nome, colecao_idmh, valor_estimado)
             VALUES (?, ?, ?)
             RETURNING idmh
         """;
@@ -42,7 +42,7 @@ public class DaoBoneca {
                 connection.prepareStatement(sql);
         
         statement.setString(1, nome);
-        statement.setInt(2, idmhLinha);
+        statement.setInt(2, colecaoIdmh);
         statement.setDouble(3, valorEstimado);
 
         ResultSet result = statement.executeQuery();
@@ -53,15 +53,15 @@ public class DaoBoneca {
         result.close();
         statement.close();
         
-        Linha linha = linhaDAO.getById(idmhLinha);
+        Colecao colecao = colecaoDAO.getByIdmh(colecaoIdmh);
         
-        return new Boneca(idmh, nome, linha, valorEstimado);
+        return new Boneca(idmh, nome, colecao, valorEstimado);
     }
     
-    public Boneca getById(int idmh) throws SQLException {
+    public Boneca getByIdmh(int idmh) throws SQLException {
 
         String sql = """
-            SELECT idmh, nome, idmh_linha, valor_estimado
+            SELECT idmh, nome, colecao_idmh, valor_estimado
             FROM boneca
             WHERE idmh = ?
         """;
@@ -79,12 +79,12 @@ public class DaoBoneca {
             return null;
         }
         
-        Linha linha = linhaDAO.getById(result.getInt("idmh_linha"));
+        Colecao colecao = colecaoDAO.getByIdmh(result.getInt("colecao_idmh"));
 
         Boneca boneca = new Boneca(
                 result.getInt("idmh"),
                 result.getString("nome"),
-                linha,
+                colecao,
                 result.getDouble("valor_estimado")
         );
 
@@ -97,7 +97,7 @@ public class DaoBoneca {
     public List<Boneca> getAll() throws SQLException {
         
         String sql = """
-            SELECT idmh, nome, idmh_linha, valor_estimado
+            SELECT idmh, nome, colecao_idmh, valor_estimado
             FROM boneca
         """;
         
@@ -107,11 +107,11 @@ public class DaoBoneca {
         List<Boneca> bonecas = new ArrayList<>();
         
         while (result.next()) {
-            Linha linha = linhaDAO.getById(result.getInt("idmh_linha"));
+            Colecao colecao = colecaoDAO.getByIdmh(result.getInt("colecao_idmh"));
             bonecas.add(new Boneca(
                     result.getInt("idmh"),
                     result.getString("nome"),
-                    linha,
+                    colecao,
                     result.getDouble("valor_estimado")
             ));
         }
@@ -122,35 +122,35 @@ public class DaoBoneca {
         return bonecas;
     }
 
-    public List<Map<String, Object>> getByLinhasAndPersonagens(
-            List<String> linhas,
+    public List<Map<String, Object>> getByColecoesAndPersonagens(
+            List<String> colecoes,
             List<String> personagens) throws SQLException {
 
         String sql = """
             SELECT
                 b.idmh,
                 b.nome,
-                l.nome AS linha,
+                c.nome AS colecao,
                 ARRAY_AGG(DISTINCT p.nome ORDER BY p.nome) AS personagens,
                 b.valor_estimado
             FROM boneca AS b
     
-            LEFT JOIN linha AS l
-                ON l.idmh = b.linha
+            LEFT JOIN colecao AS c
+                ON c.idmh = b.colecao_idmh
     
             LEFT JOIN boneca_personagem AS bp
-                ON bp.boneca_id = b.idmh
+                ON bp.boneca_idmh = b.idmh
     
             LEFT JOIN personagem AS p
-                ON p.idmh = bp.personagem_id
+                ON p.idmh = bp.personagem_idmh
     
-            WHERE (? = '{}' OR l.nome = ANY(?))
+            WHERE (? = '{}' OR c.nome = ANY(?))
               AND (? = '{}' OR p.nome = ANY(?))
     
             GROUP BY
                 b.idmh,
                 b.nome,
-                l.nome,
+                c.nome,
                 b.valor_estimado
     
             ORDER BY b.nome
@@ -158,9 +158,9 @@ public class DaoBoneca {
 
         PreparedStatement statement = connection.prepareStatement(sql);
 
-        Array sqlLinhas = connection.createArrayOf(
+        Array sqlColecoes = connection.createArrayOf(
                 "text",
-                linhas.toArray()
+                colecoes.toArray()
         );
 
         Array sqlPersonagens = connection.createArrayOf(
@@ -168,8 +168,8 @@ public class DaoBoneca {
                 personagens.toArray()
         );
 
-        statement.setArray(1, sqlLinhas);
-        statement.setArray(2, sqlLinhas);
+        statement.setArray(1, sqlColecoes);
+        statement.setArray(2, sqlColecoes);
         statement.setArray(3, sqlPersonagens);
         statement.setArray(4, sqlPersonagens);
 
@@ -182,7 +182,7 @@ public class DaoBoneca {
 
             boneca.put("idmh", result.getInt("idmh"));
             boneca.put("nome", result.getString("nome"));
-            boneca.put("linha", result.getString("linha"));
+            boneca.put("colecao", result.getString("colecao"));
 
             Array arrayPersonagens = result.getArray("personagens");
 

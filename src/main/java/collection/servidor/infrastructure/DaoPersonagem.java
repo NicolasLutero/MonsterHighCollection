@@ -48,7 +48,7 @@ public class DaoPersonagem {
         return new Personagem(idmh, nome);
     }
 
-    public Personagem getById(int idmh) throws SQLException {
+    public Personagem getByIdmh(int idmh) throws SQLException {
 
         String sql = """
             SELECT idmh, nome
@@ -128,32 +128,32 @@ public class DaoPersonagem {
         return personagens;
     }
 
-    public List<String> getByLinhas(List<String> linhas) throws SQLException {
+    public List<String> getByColecoes(List<String> colecoes) throws SQLException {
 
-        if (linhas == null || linhas.isEmpty()) {
+        if (colecoes == null || colecoes.isEmpty()) {
             return new ArrayList<>();
         }
 
         String placeholders = String.join(", ",
-                java.util.Collections.nCopies(linhas.size(), "?"));
+                java.util.Collections.nCopies(colecoes.size(), "?"));
 
         String sql = """
             SELECT DISTINCT p.nome
-            FROM linha AS l
-            INNER JOIN boneca AS b ON b.linha = l.idmh
+            FROM colecao AS c
+            INNER JOIN boneca AS b ON b.colecao_idmh = c.idmh
             INNER JOIN boneca_personagem AS bp
-                ON bp.boneca_id = b.idmh
+                ON bp.boneca_idmh = b.idmh
             INNER JOIN personagem AS p
-                ON bp.personagem_id = p.idmh
-            WHERE l.nome IN (%s)
+                ON bp.personagem_idmh = p.idmh
+            WHERE c.nome IN (%s)
             ORDER BY p.nome
         """.formatted(placeholders);
 
         PreparedStatement statement =
                 connection.prepareStatement(sql);
 
-        for (int i = 0; i < linhas.size(); i++) {
-            statement.setString(i + 1, linhas.get(i));
+        for (int i = 0; i < colecoes.size(); i++) {
+            statement.setString(i + 1, colecoes.get(i));
         }
 
         ResultSet result = statement.executeQuery();

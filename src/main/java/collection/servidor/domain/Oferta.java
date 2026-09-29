@@ -10,12 +10,12 @@ import java.time.LocalDate;
  *
  * @author henri
  */
-public class Lance {
+public class Oferta {
     private int idmh;
     private double valor;
     private LocalDate data;
     
-    public Lance(int idmh, double valor, LocalDate data) {
+    public Oferta(int idmh, double valor, LocalDate data) {
         this.idmh = idmh;
         this.valor = valor;
         this.data = data;

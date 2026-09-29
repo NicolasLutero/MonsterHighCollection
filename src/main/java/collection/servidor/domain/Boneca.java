@@ -11,13 +11,13 @@ package collection.servidor.domain;
 public class Boneca {
     private int idmh;
     private String nome;
-    private Linha linha;
+    private Colecao colecao;
     private double valorEstimado;
     
-    public Boneca(int idmh, String nome, Linha linha, double valorEstimado) {
+    public Boneca(int idmh, String nome, Colecao colecao, double valorEstimado) {
         this.idmh = idmh;
         this.nome = nome;
-        this.linha = linha;
+        this.colecao = colecao;
         this.valorEstimado = valorEstimado;
     }
     
@@ -29,8 +29,8 @@ public class Boneca {
         return nome;
     }
 
-    public Linha getLinha() {
-        return linha;
+    public Colecao getColecao() {
+        return colecao;
     }
 
     public double getValorEstimado() {

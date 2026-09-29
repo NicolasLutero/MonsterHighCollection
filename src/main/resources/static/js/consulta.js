@@ -4,7 +4,7 @@
 
 const anosSelecionados = new Set();
 const obrasSelecionadas = new Set();
-const linhasSelecionadas = new Set();
+const colecoesSelecionadas = new Set();
 const personagensSelecionadas = new Set();
 
 // ================================================================================================
@@ -17,7 +17,8 @@ const personagensSelecionadas = new Set();
 
 const yearsContainer = document.getElementById("years-container");
 const worksContainer = document.getElementById("works-container");
-const linesContainer = document.getElementById("lines-container");
+const collectionsContainer = document.getElementById("collections-container");
+console.log(collectionsContainer);
 const charactersContainer = document.getElementById("characters-container");
 const dollsContainer = document.getElementById("dolls-container");
 
@@ -90,7 +91,7 @@ async function atualizarObras() {
                     obrasSelecionadas.delete(obra);
                 }
 
-                atualizarLinhas();
+                atualizarColecoes();
                 atualizarResumo();
             });
 
@@ -99,11 +100,11 @@ async function atualizarObras() {
 }
 
 // ============================================================
-// ATUALIZAÇÃO DAS LINHAS
+// ATUALIZAÇÃO DAS COLEÇÕES
 // ============================================================
 
-async function atualizarLinhas() {
-    const response = await fetch("/consulta/linhas", {
+async function atualizarColecoes() {
+    const response = await fetch("/consulta/colecoes", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -112,30 +113,30 @@ async function atualizarLinhas() {
             obras: [...obrasSelecionadas]
         })
     });
-    const linhasDisponiveis = await response.json();
+    const colecoesDisponiveis = await response.json();
 
-    linesContainer.innerHTML = "";
+    collectionsContainer.innerHTML = "";
 
-    [...linhasDisponiveis]
+    [...colecoesDisponiveis]
         .sort()
-        .forEach(linha => {
+        .forEach(colecao => {
             const label = document.createElement("label");
             label.className = "option";
 
             label.innerHTML = `
-                <input type="checkbox" value="${linha}">
-                <span>${linha}</span>
+                <input type="checkbox" value="${colecao}">
+                <span>${colecao}</span>
             `;
 
             const checkbox = label.querySelector("input");
 
-            checkbox.checked = linhasSelecionadas.has(linha);
+            checkbox.checked = colecoesSelecionadas.has(colecao);
 
             checkbox.addEventListener("change", () => {
                 if (checkbox.checked) {
-                    linhasSelecionadas.add(linha);
+                    colecoesSelecionadas.add(colecao);
                 } else {
-                    linhasSelecionadas.delete(linha);
+                    colecoesSelecionadas.delete(colecao);
                 }
 
                 atualizarPersonagens();
@@ -143,7 +144,7 @@ async function atualizarLinhas() {
                 atualizarResumo();
             });
 
-            linesContainer.appendChild(label);
+            collectionsContainer.appendChild(label);
         });
 }
 
@@ -158,7 +159,7 @@ async function atualizarPersonagens() {
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            linhas: [...linhasSelecionadas]
+            colecoes: [...colecoesSelecionadas]
         })
     });
     const personagensDisponiveis = await response.json();
@@ -206,7 +207,7 @@ async function atualizarBonecas() {
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            linhas: [...linhasSelecionadas],
+            colecoes: [...colecoesSelecionadas],
             personagens: [...personagensSelecionadas]
         })
     });
@@ -245,8 +246,8 @@ async function atualizarBonecas() {
             <h3>${boneca.nome}</h3>
 
             <div class="doll-info">
-                <strong>Linha</strong>
-                ${boneca.linha}
+                <strong>Colecao</strong>
+                ${boneca.colecao}
             </div>
 
             <div class="doll-info">
@@ -296,7 +297,7 @@ document.querySelectorAll(".filter-header").forEach(button => {
 });
 
 atualizarObras();
-atualizarLinhas();
+atualizarColecoes();
 atualizarPersonagens()
 atualizarBonecas();
 atualizarResumo();

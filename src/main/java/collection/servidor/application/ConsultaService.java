@@ -2,8 +2,8 @@ package collection.servidor.application;
 
 import collection.servidor.infrastructure.DaoAcessorio;
 import collection.servidor.infrastructure.DaoBoneca;
-import collection.servidor.infrastructure.DaoLance;
-import collection.servidor.infrastructure.DaoLinha;
+import collection.servidor.infrastructure.DaoOferta;
+import collection.servidor.infrastructure.DaoColecao;
 import collection.servidor.infrastructure.DaoObra;
 import collection.servidor.infrastructure.DaoPersonagem;
 import org.springframework.stereotype.Service;
@@ -17,81 +17,81 @@ public class ConsultaService {
 
     private final DaoAcessorio daoAcessorio;
     private final DaoBoneca daoBoneca;
-    private final DaoLance daoLance;
-    private final DaoLinha daoLinha;
+    private final DaoOferta daoOferta;
+    private final DaoColecao daoColecao;
     private final DaoObra daoObra;
     private final DaoPersonagem daoPersonagem;
 
     public ConsultaService(
             DaoAcessorio daoAcessorio,
             DaoBoneca daoBoneca,
-            DaoLance daoLance,
-            DaoLinha daoLinha,
+            DaoOferta daoOferta,
+            DaoColecao daoColecao,
             DaoObra daoObra,
             DaoPersonagem daoPersonagem) {
         this.daoAcessorio = daoAcessorio;
         this.daoBoneca = daoBoneca;
-        this.daoLance = daoLance;
-        this.daoLinha = daoLinha;
+        this.daoOferta = daoOferta;
+        this.daoColecao = daoColecao;
         this.daoObra = daoObra;
         this.daoPersonagem = daoPersonagem;
     }
 
     public List<Integer> listarAnos() {
         try {
-            return daoLinha.getAnosLinhas();
+            return daoColecao.getAnosColecoes();
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao buscar anos das linhas.", e);
+            throw new RuntimeException("Erro ao buscar anos das coleções.", e);
         }
     }
 
-    public List<String> listarObrasLinhaAno(List<Integer> anos) {
+    public List<String> listarObrasColecaoAno(List<Integer> anos) {
         try{
             if (anos == null || anos.isEmpty()) {
 
                 return daoObra.getAllNome();
             }
 
-            return daoObra.getByLinhaNosAnos(anos);
+            return daoObra.getByColecaoNosAnos(anos);
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao buscar anos das linhas.", e);
+            throw new RuntimeException("Erro ao buscar coleções dos anos.", e);
         }
     }
 
-    public List<String> listarLinhasObras(List<String> obras) {
+    public List<String> listarColecoesObras(List<String> obras) {
         try{
             if (obras == null || obras.isEmpty()) {
-                return daoLinha.getAllNome();
+                return daoColecao.getAllNome();
             }
 
-            return daoLinha.getByObras(obras);
+            return daoColecao.getByObras(obras);
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao buscar anos das linhas.", e);
+            throw new RuntimeException("Erro ao buscar coleções das obras.", e);
         }
     }
 
-    public List<String> listarPersonagensLinhas(List<String> linhas) {
+    public List<String> listarPersonagensColecoes(List<String> colecoes) {
         try{
-            if (linhas == null || linhas.isEmpty()) {
+            if (colecoes == null || colecoes.isEmpty()) {
                 return daoPersonagem.getAllNome();
             }
 
-            return daoPersonagem.getByLinhas(linhas);
+            return daoPersonagem.getByColecoes(colecoes);
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao buscar anos das linhas.", e);
+            throw new RuntimeException("Erro ao buscar personagens das coleções.", e);
         }
     }
 
-    public List<Map<String, Object>> listarBonecasLinhasPersonagens(
-            List<String> linhas,
+    public List<Map<String, Object>> listarBonecasColecoesPersonagens(
+            List<String> colecoes,
             List<String> personagens) {
         try{
-            return daoBoneca.getByLinhasAndPersonagens(
-                    linhas,
+            return daoBoneca.getByColecoesAndPersonagens(
+                    colecoes,
                     personagens
             );
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao buscar anos das linhas.", e);
+            throw new RuntimeException("Erro ao buscar bonecas por coleções e personagens.", e);
         }
     }
 }

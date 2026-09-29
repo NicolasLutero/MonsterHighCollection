@@ -27,19 +27,19 @@ public class DaoAcessorio {
         this.bonecaDAO = new DaoBoneca(connection);
     }
     
-    public Acessorio create(String nome, int idmhBoneca) throws SQLException {
+    public Acessorio create(String nome, int bonecaIdmh) throws SQLException {
         
         String sql = """
-            INSERT INTO acessorio (nome, idmh_boneca)
+            INSERT INTO acessorio (nome, boneca_idmg)
             VALUES (?, ?)
-            RETURNING idmh         
+            RETURNING idmh
         """;
         
         PreparedStatement statement = 
                 connection.prepareStatement(sql);
         
         statement.setString(1, nome);
-        statement.setInt(2, idmhBoneca);
+        statement.setInt(2, bonecaIdmh);
 
         ResultSet result = statement.executeQuery();
 
@@ -49,15 +49,15 @@ public class DaoAcessorio {
         result.close();
         statement.close();
         
-        Boneca boneca = bonecaDAO.getById(idmhBoneca);
+        Boneca boneca = bonecaDAO.getByIdmh(bonecaIdmh);
         
         return new Acessorio(idmh, nome, boneca);
     }
     
-    public Acessorio getById(int idmh) throws SQLException {
+    public Acessorio getByIdmh(int idmh) throws SQLException {
 
         String sql = """
-            SELECT idmh, nome, idmh_boneca
+            SELECT idmh, nome, boneca_idmh
             FROM acessorio
             WHERE idmh = ?
         """;
@@ -75,7 +75,7 @@ public class DaoAcessorio {
             return null;
         }
         
-        Boneca boneca = bonecaDAO.getById(result.getInt("idmh_boneca"));
+        Boneca boneca = bonecaDAO.getByIdmh(result.getInt("boneca_idmh"));
 
         Acessorio acessorio = new Acessorio(
                 result.getInt("idmh"),
@@ -92,7 +92,7 @@ public class DaoAcessorio {
     public List<Acessorio> getAll() throws SQLException {
         
         String sql = """
-            SELECT idmh, nome, idmh_boneca
+            SELECT idmh, nome, boneca_idmh
             FROM acessorio
         """;
         
@@ -102,7 +102,7 @@ public class DaoAcessorio {
         List<Acessorio> acessorios = new ArrayList<>();
         
         while (result.next()) {
-            Boneca boneca = bonecaDAO.getById(result.getInt("idmh_boneca"));
+            Boneca boneca = bonecaDAO.getByIdmh(result.getInt("boneca_idmh"));
             acessorios.add(new Acessorio(
                     result.getInt("idmh"),
                     result.getString("nome"),

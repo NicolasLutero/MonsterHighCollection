@@ -29,7 +29,7 @@ public class DaoObra {
         String sql = """
             INSERT INTO obra (titulo, ano)
             VALUES (?, ?)
-            RETURNING idmh         
+            RETURNING idmh
         """;
         
         PreparedStatement statement = 
@@ -49,7 +49,7 @@ public class DaoObra {
         return new Obra(idmh, titulo, ano);
     }
     
-    public Obra getById(int idmh) throws SQLException {
+    public Obra getByIdmh(int idmh) throws SQLException {
 
         String sql = """
             SELECT idmh, titulo, ano
@@ -82,7 +82,7 @@ public class DaoObra {
         return obra;
     }
     
-    public List<Obra> getALL() throws SQLException {
+    public List<Obra> getAll() throws SQLException {
         
         String sql = """
             SELECT idmh, titulo, ano
@@ -131,7 +131,7 @@ public class DaoObra {
         return obras;
     }
 
-    public List<String> getByLinhaNosAnos(List<Integer> anos) throws SQLException {
+    public List<String> getByColecaoNosAnos(List<Integer> anos) throws SQLException {
 
         if (anos == null || anos.isEmpty()) {
             return new ArrayList<>();
@@ -143,9 +143,9 @@ public class DaoObra {
         String sql = """
             SELECT DISTINCT o.titulo
             FROM obra o
-            JOIN linha_obra lo ON lo.obra_id = o.idmh
-            JOIN linha l ON l.idmh = lo.linha_id
-            WHERE l.ano IN (%s)
+            JOIN colecao_obra co ON co.obra_idmh = o.idmh
+            JOIN colecao c ON c.idmh = co.colecao_idmh
+            WHERE c.ano IN (%s)
             ORDER BY o.titulo
         """.formatted(placeholders);
 

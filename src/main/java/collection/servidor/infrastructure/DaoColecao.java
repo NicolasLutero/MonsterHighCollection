@@ -4,7 +4,7 @@
  */
 package collection.servidor.infrastructure;
 
-import collection.servidor.domain.Linha;
+import collection.servidor.domain.Colecao;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
@@ -16,18 +16,18 @@ import java.util.List;
  * @author henri
  */
 @Repository
-public class DaoLinha {
+public class DaoColecao {
     
     private Connection connection;
     
-    public DaoLinha(Connection connection) {
+    public DaoColecao(Connection connection) {
         this.connection = connection;
     }
     
-    public Linha create(String geracao, String nome, int ano) throws SQLException {
+    public Colecao create(String geracao, String nome, int ano) throws SQLException {
         
         String sql = """
-            INSERT INTO linha (geracao, nome, ano)
+            INSERT INTO colecao (geracao, nome, ano)
             VALUES (?, ?, ?)
             RETURNING idmh
         """;
@@ -47,14 +47,14 @@ public class DaoLinha {
         result.close();
         statement.close();
         
-        return new Linha(idmh, geracao, nome, ano);
+        return new Colecao(idmh, geracao, nome, ano);
     }
 
-    public List<Integer> getAnosLinhas() throws SQLException {
+    public List<Integer> getAnosColecoes() throws SQLException {
 
         String sql = """
             SELECT DISTINCT ano
-            FROM linha
+            FROM colecao
             ORDER BY ano DESC
         """;
 
@@ -73,11 +73,11 @@ public class DaoLinha {
         return anos;
     }
     
-    public Linha getById(int idmh) throws SQLException {
+    public Colecao getByIdmh(int idmh) throws SQLException {
 
         String sql = """
             SELECT idmh, geracao, nome, ano
-            FROM linha
+            FROM colecao
             WHERE idmh = ?
         """;
 
@@ -94,7 +94,7 @@ public class DaoLinha {
             return null;
         }
 
-        Linha linha = new Linha(
+        Colecao colecao = new Colecao(
                 result.getInt("idmh"),
                 result.getString("geracao"),
                 result.getString("nome"),
@@ -104,23 +104,23 @@ public class DaoLinha {
         result.close();
         statement.close();
 
-        return linha;
+        return colecao;
     }
     
-    public List<Linha> getAll() throws SQLException {
+    public List<Colecao> getAll() throws SQLException {
         
         String sql = """
             SELECT idmh, geracao, nome, ano
-            FROM linha
+            FROM colecao
         """;
         
         Statement statement = connection.createStatement();
         ResultSet result = statement.executeQuery(sql);
         
-        List<Linha> linhas = new ArrayList<>();
+        List<Colecao> colecoes = new ArrayList<>();
         
         while (result.next()) {
-            linhas.add(new Linha(
+            colecoes.add(new Colecao(
                     result.getInt("idmh"),
                     result.getString("geracao"),
                     result.getString("nome"),
@@ -131,30 +131,30 @@ public class DaoLinha {
         result.close();
         statement.close();
         
-        return linhas;
+        return colecoes;
     }
 
     public List<String> getAllNome() throws SQLException {
 
         String sql = """
             SELECT DISTINCT l.nome
-            FROM linha l
+            FROM colecao l
             ORDER BY l.nome
         """;
 
         Statement statement = connection.createStatement();
         ResultSet result = statement.executeQuery(sql);
 
-        List<String> linhas = new ArrayList<>();
+        List<String> colecoes = new ArrayList<>();
 
         while (result.next()) {
-            linhas.add(result.getString("nome"));
+            colecoes.add(result.getString("nome"));
         }
 
         result.close();
         statement.close();
 
-        return linhas;
+        return colecoes;
     }
 
     public List<String> getByObras(List<String> obras) throws SQLException {
@@ -169,8 +169,8 @@ public class DaoLinha {
         String sql = """
             SELECT DISTINCT l.nome
             FROM obra o
-            JOIN linha_obra lo ON lo.obra_id = o.idmh
-            JOIN linha l ON l.idmh = lo.linha_id
+            JOIN colecao_obra co ON co.obra_idmh = o.idmh
+            JOIN colecao l ON l.idmh = co.colecao_idmh
             WHERE o.titulo IN (%s)
             ORDER BY l.nome
         """.formatted(placeholders);
@@ -184,15 +184,15 @@ public class DaoLinha {
 
         ResultSet result = statement.executeQuery();
 
-        List<String> linhas = new ArrayList<>();
+        List<String> colecoes = new ArrayList<>();
 
         while (result.next()) {
-            linhas.add(result.getString("nome"));
+            colecoes.add(result.getString("nome"));
         }
 
         result.close();
         statement.close();
 
-        return linhas;
+        return colecoes;
     }
 }
