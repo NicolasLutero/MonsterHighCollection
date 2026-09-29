@@ -12,11 +12,13 @@ public class Acessorio {
     private int idmh;
     private String nome;
     private Boneca boneca;
+    private double valorEstimado;
     
-    public Acessorio(int idmh, String nome, Boneca boneca) {
+    public Acessorio(int idmh, String nome, Boneca boneca, double valorEstimado) {
         this.idmh = idmh;
         this.nome = nome;
         this.boneca = boneca;
+        this.valorEstimado = valorEstimado;
     }
     
     public int getIdmh() {
@@ -29,5 +31,9 @@ public class Acessorio {
     
     public Boneca getBoneca() {
         return boneca;
+    }
+
+    public double getValorEstimado() {
+        return valorEstimado;
     }
 }

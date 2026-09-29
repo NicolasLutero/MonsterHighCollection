@@ -10,7 +10,9 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -51,7 +53,7 @@ public class DaoAcessorio {
         
         Boneca boneca = bonecaDAO.getByIdmh(bonecaIdmh);
         
-        return new Acessorio(idmh, nome, boneca);
+        return new Acessorio(idmh, nome, boneca, 0.0);
     }
     
     public Acessorio getByIdmh(int idmh) throws SQLException {
@@ -80,7 +82,8 @@ public class DaoAcessorio {
         Acessorio acessorio = new Acessorio(
                 result.getInt("idmh"),
                 result.getString("nome"),
-                boneca
+                boneca,
+                result.getDouble("valor_estimado")
         );
 
         result.close();
@@ -106,13 +109,42 @@ public class DaoAcessorio {
             acessorios.add(new Acessorio(
                     result.getInt("idmh"),
                     result.getString("nome"),
-                    boneca
+                    boneca,
+                    result.getDouble("valor_estimado")
             ));
         }
         
         result.close();
         statement.close();
         
+        return acessorios;
+    }
+
+    public List<Map<String, Object>> getByBonecaNome(String nomeBoneca) throws SQLException {
+
+        String sql = """
+            SELECT a.*
+            FROM acessorio AS a
+            	INNER JOIN boneca AS b ON b.idmh = a.boneca_idmh
+            WHERE b.nome = ?;
+        """;
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, nomeBoneca);
+
+        ResultSet result = statement.executeQuery();
+        List<Map<String, Object>> acessorios = new ArrayList<>();
+        while (result.next()) {
+            Map<String, Object> acessorio = new HashMap<>();
+            acessorio.put("idmh", result.getInt("idmh"));
+            acessorio.put("nome", result.getString("nome"));
+            acessorio.put("boneca_idmh", result.getInt("boneca_idmh"));
+            acessorio.put("valor_estimado", result.getDouble("valor_estimado"));
+            acessorios.add(acessorio);
+        }
+
+        result.close();
+        statement.close();
+
         return acessorios;
     }
 }

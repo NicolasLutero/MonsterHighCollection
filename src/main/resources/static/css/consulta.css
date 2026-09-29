@@ -184,30 +184,6 @@ main {
     line-height: 1.8;
 }
 
-@media (max-width: 600px) {
-    .carousel {
-        height: 45vw;
-        min-height: 180px;
-    }
-
-    .carousel-button {
-        width: 38px;
-        height: 38px;
-        font-size: 20px;
-    }
-
-    .carousel-button.prev {
-        left: 10px;
-    }
-
-    .carousel-button.next {
-        right: 10px;
-    }
-
-    .filter {
-        width: 100%;
-    }
-}
 
 /* =========================
    CATÁLOGO
@@ -229,12 +205,25 @@ main {
     gap: 20px;
 }
 
+
+/* =========================
+   CARD DA BONECA
+   ========================= */
+
 .doll-card {
     background: white;
     border: 1px solid #ddd;
     border-radius: 10px;
     padding: 18px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+
+    transition:
+            box-shadow 0.2s,
+            transform 0.2s;
+}
+
+.doll-card:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
 .doll-card h3 {
@@ -274,6 +263,116 @@ main {
     font-weight: bold;
 }
 
+
+/* =========================
+   ACESSÓRIOS
+   ========================= */
+
+.accessories-toggle {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px 0;
+
+    border: none;
+    border-top: 1px solid #eee;
+
+    background: transparent;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    cursor: pointer;
+
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+
+.accessories-toggle:hover {
+    color: #666;
+}
+
+.accessories-arrow {
+    transition: transform 0.2s;
+}
+
+.accessories-toggle.open .accessories-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* Lista de acessórios */
+
+.accessories {
+    display: none;
+    margin-top: 5px;
+}
+
+.accessories.open {
+    display: block;
+}
+
+.accessories-list {
+    border: 1px solid #e1e1e1;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+
+/* Item individual */
+
+.accessory {
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #fafafa;
+
+    font-size: 13px;
+}
+
+.accessory + .accessory {
+    border-top: 1px solid #e5e5e5;
+}
+
+.accessory-name {
+    font-weight: 500;
+}
+
+.accessory-value {
+    color: #666;
+    margin-left: 10px;
+    white-space: nowrap;
+}
+
+
+/* Carregando */
+
+.accessories-loading {
+    padding: 12px;
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+}
+
+
+/* Nenhum acessório */
+
+.no-accessories {
+    padding: 12px;
+    text-align: center;
+    color: #777;
+    background: #fafafa;
+    font-size: 13px;
+}
+
+
+/* =========================
+   SEM RESULTADOS
+   ========================= */
+
 .no-results {
     grid-column: 1 / -1;
     padding: 30px;
@@ -283,6 +382,11 @@ main {
     border: 1px solid #ddd;
     color: #666;
 }
+
+
+/* =========================
+   RESPONSIVIDADE
+   ========================= */
 
 @media (max-width: 900px) {
     .dolls-grid {
@@ -311,7 +415,6 @@ main {
         right: 10px;
     }
 
-    /* Filtros ocupam toda a largura disponível */
     .filters {
         width: 100%;
         display: flex;

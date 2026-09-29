@@ -52,6 +52,12 @@ public class ConsultaController {
         );
     }
 
+    @GetMapping("/acessorio")
+    @ResponseBody
+    public Object listarAcessorios(@RequestParam String nome) {
+        return consultaService.listarAcessoriosBoneca(nome);
+    }
+
     public record DadosConsulta(
             java.util.List<Integer> anos,
             java.util.List<String> obras,
