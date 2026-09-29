@@ -454,6 +454,12 @@ function atualizarResumo() {
     const worksElement =
         document.getElementById("selected-works");
 
+    const collectionsElement =
+        document.getElementById("selected-collections");
+
+    const charactersElement =
+        document.getElementById("selected-characters");
+
     const anos =
         [...anosSelecionados]
             .sort((a, b) => a - b);
@@ -462,14 +468,32 @@ function atualizarResumo() {
         [...obrasSelecionadas]
             .sort();
 
+    const colecoes =
+        [...colecoesSelecionadas]
+            .sort();
+
+    const personagens =
+        [...personagensSelecionadas]
+            .sort();
+
     yearsElement.textContent =
         anos.length > 0
             ? anos.join(", ")
-            : "Nenhum";
+            : "Todos";
 
     worksElement.textContent =
         obras.length > 0
             ? obras.join(", ")
+            : "Todas";
+
+    collectionsElement.textContent =
+        colecoes.length > 0
+            ? colecoes.join(", ")
+            : "Todas";
+
+    charactersElement.textContent =
+        personagens.length > 0
+            ? personagens.join(", ")
             : "Todas";
 }
 
