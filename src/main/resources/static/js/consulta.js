@@ -202,6 +202,27 @@ async function atualizarPersonagens() {
 // ACESSÓRIOS
 // ============================================================
 
+const cacheAcessorios = new Map();
+
+async function buscarAcessorios(nomeBoneca) {
+    if (cacheAcessorios.has(nomeBoneca)) {
+        return cacheAcessorios.get(nomeBoneca);
+    }
+
+    const response = await fetch(
+        `/consulta/acessorio?nome=${encodeURIComponent(nomeBoneca)}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Erro ao buscar acessórios.");
+    }
+
+    const acessorios = await response.json();
+    cacheAcessorios.set(nomeBoneca, acessorios);
+
+    return acessorios;
+}
+
 async function carregarAcessorios(nomeBoneca, container) {
 
     container.innerHTML = `
@@ -212,15 +233,7 @@ async function carregarAcessorios(nomeBoneca, container) {
 
     try {
 
-        const response = await fetch(
-            `/consulta/acessorio?nome=${encodeURIComponent(nomeBoneca)}`
-        );
-
-        if (!response.ok) {
-            throw new Error("Erro ao buscar acessórios.");
-        }
-
-        const acessorios = await response.json();
+        const acessorios = await buscarAcessorios(nomeBoneca);
 
         if (acessorios.length === 0) {
 
@@ -358,7 +371,7 @@ async function atualizarBonecas() {
         return;
     }
 
-    bonecas.forEach(boneca => {
+    for (const boneca of bonecas) {
         const card = document.createElement("article");
         card.className = "doll-card";
 
@@ -380,11 +393,32 @@ async function atualizarBonecas() {
         // VALOR
         // -------------------------
 
-        const valor = boneca.valor_estimado !== null
-            ? `R$ ${boneca.valor_estimado
-                .toFixed(2)
-                .replace(".", ",")}`
-            : "Não informado";
+        const valorBoneca = boneca.valor_estimado;
+
+        let valorCompleto = null;
+
+        try {
+            const acessorios = await buscarAcessorios(boneca.nome);
+
+            const valoresConhecidos = acessorios.every(
+                acessorio => acessorio.valor_estimado !== null
+            );
+
+            if (valorBoneca !== null && valoresConhecidos) {
+                valorCompleto = valorBoneca + acessorios.reduce(
+                    (total, acessorio) =>
+                        total + Number(acessorio.valor_estimado),
+                    0
+                );
+            }
+        } catch (error) {
+            console.error(error);
+        }
+
+        const formatarValor = valor =>
+            valor !== null
+                ? `R$ ${Number(valor).toFixed(2).replace(".", ",")}`
+                : "Não informado";
 
 
         // -------------------------
@@ -411,7 +445,15 @@ async function atualizarBonecas() {
             </div>
 
             <div class="doll-value">
-                Valor estimado: ${valor}
+                <div>
+                    <strong>Completa:</strong>
+                    ${formatarValor(valorCompleto)}
+                </div>
+            
+                <div>
+                    <strong>S/ Acessórios:</strong>
+                    ${formatarValor(valorBoneca)}
+                </div>
             </div>
         `;
 
@@ -438,7 +480,7 @@ async function atualizarBonecas() {
         card.appendChild(accessoriesSection);
 
         dollsContainer.appendChild(card);
-    });
+    }
 }
 
 

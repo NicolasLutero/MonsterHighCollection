@@ -12,6 +12,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  *
  * @author henri
@@ -110,6 +113,99 @@ public class DaoOferta {
         statement.close();
         
         return ofertas;
+    }
+
+    public Map<String, Object> montarBodyRequisicao() throws SQLException {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+
+        String sqlOfertas = """
+            SELECT idmh, valor, data
+            FROM oferta
+            ORDER BY data, idmh
+        """;
+
+        String sqlBonecas = """
+            SELECT boneca_idmh
+            FROM boneca_oferta
+            WHERE oferta_idmh = ?
+        """;
+
+        String sqlAcessorios = """
+            SELECT acessorio_idmh
+            FROM acessorio_oferta
+            WHERE oferta_idmh = ?
+        """;
+
+        try (
+                PreparedStatement ofertasStatement =
+                        connection.prepareStatement(sqlOfertas);
+                ResultSet ofertasResult =
+                        ofertasStatement.executeQuery()
+        ) {
+
+            while (ofertasResult.next()) {
+
+                int idOferta = ofertasResult.getInt("idmh");
+
+                Map<String, Object> oferta = new LinkedHashMap<>();
+
+                oferta.put(
+                        "data",
+                        ofertasResult.getDate("data").toLocalDate().toString()
+                );
+
+                oferta.put("valor", ofertasResult.getDouble("valor"));
+
+                List<String> itens = new ArrayList<>();
+
+                try (
+                        PreparedStatement bonecasStatement =
+                                connection.prepareStatement(sqlBonecas)
+                ) {
+
+                    bonecasStatement.setInt(1, idOferta);
+
+                    try (ResultSet bonecasResult =
+                                 bonecasStatement.executeQuery()) {
+
+                        while (bonecasResult.next()) {
+                            itens.add(
+                                    "B(" +
+                                            bonecasResult.getInt("boneca_idmh") +
+                                            ")"
+                            );
+                        }
+                    }
+                }
+
+                try (
+                        PreparedStatement acessoriosStatement =
+                                connection.prepareStatement(sqlAcessorios)
+                ) {
+
+                    acessoriosStatement.setInt(1, idOferta);
+
+                    try (ResultSet acessoriosResult =
+                                 acessoriosStatement.executeQuery()) {
+
+                        while (acessoriosResult.next()) {
+                            itens.add(
+                                    "A(" +
+                                            acessoriosResult.getInt("acessorio_idmh") +
+                                            ")"
+                            );
+                        }
+                    }
+                }
+
+                oferta.put("itens", itens);
+
+                body.put(String.valueOf(idOferta), oferta);
+            }
+        }
+
+        return body;
     }
 }
 

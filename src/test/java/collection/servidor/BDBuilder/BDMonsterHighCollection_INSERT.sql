@@ -760,6 +760,205 @@ INSERT INTO public.personagem VALUES (37, 'Toralei Stripe');
 INSERT INTO public.personagem VALUES (38, 'Twyla');
 INSERT INTO public.personagem VALUES (39, 'Venus McFlytrap');
 
-INSERT INTO public.acessorio VALUES (1, 'Teste1', 68, NULL);
-INSERT INTO public.acessorio VALUES (2, 'Teste2', 68, NULL);
-INSERT INTO public.acessorio VALUES (3, 'Teste3', 68, NULL);
+INSERT INTO public.acessorio VALUES (1, 'Tiara rosa em formato de coração', 89, NULL);
+INSERT INTO public.acessorio VALUES (2, 'Brinco Sweet', 89, NULL);
+INSERT INTO public.acessorio VALUES (3, 'Brinco 1600', 89, NULL);
+INSERT INTO public.acessorio VALUES (4, 'Sapatos com aparência de bolo', 89, NULL);
+INSERT INTO public.acessorio VALUES (5, 'Bolsa rosa brilhante em formato de lábios com presas', 89, NULL);
+INSERT INTO public.acessorio VALUES (6, 'Bolo de aniversário de 3 andares', 89, NULL);
+INSERT INTO public.acessorio VALUES (7, 'Convite em formato de caixão', 89, NULL);
+INSERT INTO public.acessorio VALUES (8, 'Brincos pretos inspirados em costuras', 92, NULL);
+INSERT INTO public.acessorio VALUES (9, 'Dois braceletes pretos com detalhes de costura', 92, NULL);
+INSERT INTO public.acessorio VALUES (10, 'Sapatos pretos e azuis em estilo patchwork', 92, NULL);
+INSERT INTO public.acessorio VALUES (11, 'Bolsa prateada em formato de raio', 92, NULL);
+INSERT INTO public.acessorio VALUES (12, 'Brincos dourados', 90, NULL);
+INSERT INTO public.acessorio VALUES (13, 'Sapatos roxos com fivelas douradas e salto em formato de presa', 90, NULL);
+INSERT INTO public.acessorio VALUES (14, 'Bolsa cinza com laço roxo', 90, NULL);
+INSERT INTO public.acessorio VALUES (15, 'Gravata azul com fivela dourada rosa Sweet 1600', 91, NULL);
+INSERT INTO public.acessorio VALUES (16, 'Óculos escuros', 91, NULL);
+INSERT INTO public.acessorio VALUES (17, 'Caixa presente', 91, NULL);
+INSERT INTO public.acessorio VALUES (18, 'Bolsa branca em formato de coração alças em formato de flecha', 93, NULL);
+INSERT INTO public.acessorio VALUES (19, 'Anel de arco e flecha', 93, NULL);
+INSERT INTO public.acessorio VALUES (20, 'Brinco em formato de arco', 93, NULL);
+INSERT INTO public.acessorio VALUES (21, 'Brinco em formato de flecha', 93, NULL);
+INSERT INTO public.acessorio VALUES (22, 'Sapatos pretos com detalhes de corações', 93, NULL);
+INSERT INTO public.acessorio VALUES (23, 'Saltos em formato de arco e flecha', 93, NULL);
+INSERT INTO public.acessorio VALUES (24, 'Asas de osso', 93, NULL);
+
+-- Oferta 1: Bolsa da Draculaura Sweet 1600
+INSERT INTO public.oferta VALUES (1, 60.00, '2026-10-09');
+INSERT INTO public.acessorio_oferta VALUES (5, 1);
+
+-- Oferta 2: C.A. Cupid Sweet 1600 incompleta, sem bolsa e asas
+INSERT INTO public.oferta VALUES (2, 604.65, '2026-06-19');
+INSERT INTO public.boneca_oferta VALUES (93, 2);
+INSERT INTO public.acessorio_oferta VALUES (19, 2);
+INSERT INTO public.acessorio_oferta VALUES (20, 2);
+INSERT INTO public.acessorio_oferta VALUES (21, 2);
+INSERT INTO public.acessorio_oferta VALUES (22, 2);
+INSERT INTO public.acessorio_oferta VALUES (23, 2);
+
+-- Oferta 3: Draculaura Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (3, 170.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (89, 3);
+INSERT INTO public.acessorio_oferta VALUES (1, 3);
+INSERT INTO public.acessorio_oferta VALUES (2, 3);
+INSERT INTO public.acessorio_oferta VALUES (3, 3);
+INSERT INTO public.acessorio_oferta VALUES (4, 3);
+INSERT INTO public.acessorio_oferta VALUES (5, 3);
+INSERT INTO public.acessorio_oferta VALUES (6, 3);
+INSERT INTO public.acessorio_oferta VALUES (7, 3);
+
+-- Oferta 4: Draculaura Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (4, 195.50, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (89, 4);
+INSERT INTO public.acessorio_oferta VALUES (1, 4);
+INSERT INTO public.acessorio_oferta VALUES (2, 4);
+INSERT INTO public.acessorio_oferta VALUES (3, 4);
+INSERT INTO public.acessorio_oferta VALUES (4, 4);
+INSERT INTO public.acessorio_oferta VALUES (5, 4);
+INSERT INTO public.acessorio_oferta VALUES (6, 4);
+INSERT INTO public.acessorio_oferta VALUES (7, 4);
+
+-- Oferta 5: Draculaura Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (5, 237.50, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (89, 5);
+INSERT INTO public.acessorio_oferta VALUES (1, 5);
+INSERT INTO public.acessorio_oferta VALUES (2, 5);
+INSERT INTO public.acessorio_oferta VALUES (3, 5);
+INSERT INTO public.acessorio_oferta VALUES (4, 5);
+INSERT INTO public.acessorio_oferta VALUES (5, 5);
+INSERT INTO public.acessorio_oferta VALUES (6, 5);
+INSERT INTO public.acessorio_oferta VALUES (7, 5);
+
+-- Oferta 6: Draculaura Sweet 1600 usada com todos os acessórios
+INSERT INTO public.oferta VALUES (6, 300.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (89, 6);
+INSERT INTO public.acessorio_oferta VALUES (1, 6);
+INSERT INTO public.acessorio_oferta VALUES (2, 6);
+INSERT INTO public.acessorio_oferta VALUES (3, 6);
+INSERT INTO public.acessorio_oferta VALUES (4, 6);
+INSERT INTO public.acessorio_oferta VALUES (5, 6);
+INSERT INTO public.acessorio_oferta VALUES (6, 6);
+INSERT INTO public.acessorio_oferta VALUES (7, 6);
+
+-- Oferta 7: Frankie Stein Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (7, 220.00, '2026-08-30');
+INSERT INTO public.boneca_oferta VALUES (92, 7);
+INSERT INTO public.acessorio_oferta VALUES (8, 7);
+INSERT INTO public.acessorio_oferta VALUES (9, 7);
+INSERT INTO public.acessorio_oferta VALUES (10, 7);
+INSERT INTO public.acessorio_oferta VALUES (11, 7);
+
+-- Oferta 8: Frankie Stein Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (8, 250.00, '2026-09-19');
+INSERT INTO public.boneca_oferta VALUES (92, 8);
+INSERT INTO public.acessorio_oferta VALUES (8, 8);
+INSERT INTO public.acessorio_oferta VALUES (9, 8);
+INSERT INTO public.acessorio_oferta VALUES (10, 8);
+INSERT INTO public.acessorio_oferta VALUES (11, 8);
+
+-- Oferta 9: Frankie Stein Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (9, 206.10, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (92, 9);
+INSERT INTO public.acessorio_oferta VALUES (8, 9);
+INSERT INTO public.acessorio_oferta VALUES (9, 9);
+INSERT INTO public.acessorio_oferta VALUES (10, 9);
+INSERT INTO public.acessorio_oferta VALUES (11, 9);
+
+-- Oferta 10: Frankie Stein Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (10, 410.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (92, 10);
+INSERT INTO public.acessorio_oferta VALUES (8, 10);
+INSERT INTO public.acessorio_oferta VALUES (9, 10);
+INSERT INTO public.acessorio_oferta VALUES (10, 10);
+INSERT INTO public.acessorio_oferta VALUES (11, 10);
+
+-- Oferta 11: Clawdeen Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (11, 150.00, '2026-09-15');
+INSERT INTO public.boneca_oferta VALUES (90, 11);
+INSERT INTO public.acessorio_oferta VALUES (12, 11);
+INSERT INTO public.acessorio_oferta VALUES (13, 11);
+INSERT INTO public.acessorio_oferta VALUES (14, 11);
+
+-- Oferta 12: Clawdeen Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (12, 320.00, '2026-09-16');
+INSERT INTO public.boneca_oferta VALUES (90, 12);
+INSERT INTO public.acessorio_oferta VALUES (12, 12);
+INSERT INTO public.acessorio_oferta VALUES (13, 12);
+INSERT INTO public.acessorio_oferta VALUES (14, 12);
+
+-- Oferta 13: Clawdeen Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (13, 350.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (90, 13);
+INSERT INTO public.acessorio_oferta VALUES (12, 13);
+INSERT INTO public.acessorio_oferta VALUES (13, 13);
+INSERT INTO public.acessorio_oferta VALUES (14, 13);
+
+-- Oferta 14: Clawdeen Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (14, 207.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (90, 14);
+INSERT INTO public.acessorio_oferta VALUES (12, 14);
+INSERT INTO public.acessorio_oferta VALUES (13, 14);
+INSERT INTO public.acessorio_oferta VALUES (14, 14);
+
+-- Oferta 15: Clawdeen Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (15, 435.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (90, 15);
+INSERT INTO public.acessorio_oferta VALUES (12, 15);
+INSERT INTO public.acessorio_oferta VALUES (13, 15);
+INSERT INTO public.acessorio_oferta VALUES (14, 15);
+
+-- Oferta 16: Clawd Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (16, 180.00, '2026-09-15');
+INSERT INTO public.boneca_oferta VALUES (91, 16);
+INSERT INTO public.acessorio_oferta VALUES (15, 16);
+INSERT INTO public.acessorio_oferta VALUES (16, 16);
+INSERT INTO public.acessorio_oferta VALUES (17, 16);
+
+-- Oferta 17: Clawd Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (17, 175.00, '2026-08-31');
+INSERT INTO public.boneca_oferta VALUES (91, 17);
+INSERT INTO public.acessorio_oferta VALUES (15, 17);
+INSERT INTO public.acessorio_oferta VALUES (16, 17);
+INSERT INTO public.acessorio_oferta VALUES (17, 17);
+
+-- Oferta 18: Clawd Wolf Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (18, 300.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (91, 18);
+INSERT INTO public.acessorio_oferta VALUES (15, 18);
+INSERT INTO public.acessorio_oferta VALUES (16, 18);
+INSERT INTO public.acessorio_oferta VALUES (17, 18);
+
+-- Oferta 19: C.A. Cupid Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (19, 180.00, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (93, 19);
+INSERT INTO public.acessorio_oferta VALUES (18, 19);
+INSERT INTO public.acessorio_oferta VALUES (19, 19);
+INSERT INTO public.acessorio_oferta VALUES (20, 19);
+INSERT INTO public.acessorio_oferta VALUES (21, 19);
+INSERT INTO public.acessorio_oferta VALUES (22, 19);
+INSERT INTO public.acessorio_oferta VALUES (23, 19);
+INSERT INTO public.acessorio_oferta VALUES (24, 19);
+
+-- Oferta 20: C.A. Cupid Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (20, 229.50, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (93, 20);
+INSERT INTO public.acessorio_oferta VALUES (18, 20);
+INSERT INTO public.acessorio_oferta VALUES (19, 20);
+INSERT INTO public.acessorio_oferta VALUES (20, 20);
+INSERT INTO public.acessorio_oferta VALUES (21, 20);
+INSERT INTO public.acessorio_oferta VALUES (22, 20);
+INSERT INTO public.acessorio_oferta VALUES (23, 20);
+INSERT INTO public.acessorio_oferta VALUES (24, 20);
+
+-- Oferta 21: C.A. Cupid Sweet 1600 com todos os acessórios
+INSERT INTO public.oferta VALUES (21, 229.50, '2026-10-09');
+INSERT INTO public.boneca_oferta VALUES (93, 21);
+INSERT INTO public.acessorio_oferta VALUES (18, 21);
+INSERT INTO public.acessorio_oferta VALUES (19, 21);
+INSERT INTO public.acessorio_oferta VALUES (20, 21);
+INSERT INTO public.acessorio_oferta VALUES (21, 21);
+INSERT INTO public.acessorio_oferta VALUES (22, 21);
+INSERT INTO public.acessorio_oferta VALUES (23, 21);
+INSERT INTO public.acessorio_oferta VALUES (24, 21);

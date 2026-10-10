@@ -6,6 +6,8 @@ import collection.servidor.infrastructure.DaoOferta;
 import collection.servidor.infrastructure.DaoColecao;
 import collection.servidor.infrastructure.DaoObra;
 import collection.servidor.infrastructure.DaoPersonagem;
+import collection.servidor.infrastructure.AtualizarPrevisoes;
+
 import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
@@ -35,6 +37,9 @@ public class ConsultaService {
         this.daoColecao = daoColecao;
         this.daoObra = daoObra;
         this.daoPersonagem = daoPersonagem;
+
+        AtualizarPrevisoes.ajustaValoresPrevistos(
+                this.daoOferta, this.daoBoneca, this.daoAcessorio);
     }
 
     public List<Integer> listarAnos() {
@@ -101,4 +106,5 @@ public class ConsultaService {
         } catch (SQLException e){
             throw new RuntimeException("Erro ao buscar acessorios da boneca.");
         }
-    }}
+    }
+}

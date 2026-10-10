@@ -147,4 +147,26 @@ public class DaoAcessorio {
 
         return acessorios;
     }
+
+    public void atualizarValoresEstimados(
+            Map<Integer, Float> valores) throws SQLException {
+
+        String sql = """
+            UPDATE acessorio
+            SET valor_estimado = ?
+            WHERE idmh = ?
+        """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
+                statement.setFloat(1, entrada.getValue());
+                statement.setInt(2, entrada.getKey());
+                statement.addBatch();
+            }
+
+            statement.executeBatch();
+        }
+    }
 }
