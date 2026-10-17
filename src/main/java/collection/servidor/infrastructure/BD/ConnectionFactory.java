@@ -1,4 +1,4 @@
-package collection.servidor.infrastructure;
+package collection.servidor.infrastructure.BD;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,7 +16,7 @@ import java.util.Map;
 public class ConnectionFactory {
 
     private static final String CONFIG_PATH =
-            "src/main/java/collection/servidor/infrastructure/connection_config.json";
+            "src/main/java/collection/servidor/infrastructure/BD/connection_config.json";
 
     @Bean
     public static Connection getConnection() throws SQLException {

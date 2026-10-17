@@ -1,5 +1,8 @@
 package collection.servidor.infrastructure;
 
+import collection.servidor.infrastructure.BD.DaoAcessorio;
+import collection.servidor.infrastructure.BD.DaoBoneca;
+import collection.servidor.infrastructure.BD.DaoOferta;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;

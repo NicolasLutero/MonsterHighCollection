@@ -42,6 +42,7 @@ CREATE TABLE public.colecao_obra (
 CREATE TABLE public.oferta (
     idmh integer CONSTRAINT oferta_idmh_not_null NOT NULL,
     valor numeric(12,2) CONSTRAINT oferta_valor_not_null NOT NULL,
+    valor_previsto numeric(12,2),
     data timestamp without time zone CONSTRAINT oferta_data_not_null NOT NULL
 );
 

@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package collection.servidor.infrastructure;
+package collection.servidor.infrastructure.BD;
 
 import collection.servidor.domain.Oferta;
 import org.springframework.stereotype.Repository;
@@ -50,7 +50,7 @@ public class DaoOferta {
         result.close();
         statement.close();
         
-        return new Oferta(idmh, valor, data);
+        return new Oferta(idmh, valor, 0.0, data);
     }
     
     public Oferta getByIdmh(int idmh) throws SQLException {
@@ -79,6 +79,7 @@ public class DaoOferta {
         Oferta oferta = new Oferta(
                 result.getInt("idmh"),
                 result.getDouble("valor"),
+                0.0,
                 dataOferta
         );
 
@@ -91,7 +92,7 @@ public class DaoOferta {
     public List<Oferta> getAll() throws SQLException {
         
         String sql = """
-            SELECT idmh, valor, data
+            SELECT idmh, valor, valor_previsto, data
             FROM oferta
         """;
         
@@ -105,6 +106,7 @@ public class DaoOferta {
             ofertas.add(new Oferta(
                     result.getInt("idmh"),
                     result.getDouble("valor"),
+                    result.getDouble("valor_previsto"),
                     dataOferta
             ));
         }
@@ -120,7 +122,7 @@ public class DaoOferta {
         Map<String, Object> body = new LinkedHashMap<>();
 
         String sqlOfertas = """
-            SELECT idmh, valor, data
+            SELECT idmh, valor, valor_previsto, data
             FROM oferta
             ORDER BY data, idmh
         """;
@@ -156,6 +158,8 @@ public class DaoOferta {
                 );
 
                 oferta.put("valor", ofertasResult.getDouble("valor"));
+
+                oferta.put("valor_previsto", ofertasResult.getDouble("valor_previsto"));
 
                 List<String> itens = new ArrayList<>();
 

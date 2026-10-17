@@ -1,6 +1,6 @@
 package collection.servidor.BDBuilder;
 
-import collection.servidor.infrastructure.ConnectionFactory;
+import collection.servidor.infrastructure.BD.ConnectionFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;

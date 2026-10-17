@@ -13,11 +13,13 @@ import java.time.LocalDate;
 public class Oferta {
     private int idmh;
     private double valor;
+    private double valorPrevisto;
     private LocalDate data;
     
-    public Oferta(int idmh, double valor, LocalDate data) {
+    public Oferta(int idmh, double valor, double valorPrevisto, LocalDate data) {
         this.idmh = idmh;
         this.valor = valor;
+        this.valorPrevisto = valorPrevisto;
         this.data = data;
     }
     
@@ -27,6 +29,10 @@ public class Oferta {
     
     public double getValor() {
         return valor;
+    }
+
+    public double getValorPrevisto() {
+        return valorPrevisto;
     }
     
     public LocalDate getData() {

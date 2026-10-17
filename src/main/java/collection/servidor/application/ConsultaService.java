@@ -1,11 +1,11 @@
 package collection.servidor.application;
 
-import collection.servidor.infrastructure.DaoAcessorio;
-import collection.servidor.infrastructure.DaoBoneca;
-import collection.servidor.infrastructure.DaoOferta;
-import collection.servidor.infrastructure.DaoColecao;
-import collection.servidor.infrastructure.DaoObra;
-import collection.servidor.infrastructure.DaoPersonagem;
+import collection.servidor.infrastructure.BD.DaoAcessorio;
+import collection.servidor.infrastructure.BD.DaoBoneca;
+import collection.servidor.infrastructure.BD.DaoOferta;
+import collection.servidor.infrastructure.BD.DaoColecao;
+import collection.servidor.infrastructure.BD.DaoObra;
+import collection.servidor.infrastructure.BD.DaoPersonagem;
 import collection.servidor.infrastructure.AtualizarPrevisoes;
 
 import org.springframework.stereotype.Service;
@@ -38,8 +38,12 @@ public class ConsultaService {
         this.daoObra = daoObra;
         this.daoPersonagem = daoPersonagem;
 
-        AtualizarPrevisoes.ajustaValoresPrevistos(
-                this.daoOferta, this.daoBoneca, this.daoAcessorio);
+        try {
+            AtualizarPrevisoes.ajustaValoresPrevistos(
+                    this.daoOferta, this.daoBoneca, this.daoAcessorio);
+        } catch (RuntimeException e){
+            System.out.println(e.getMessage());
+        }
     }
 
     public List<Integer> listarAnos() {

@@ -2,9 +2,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package collection.servidor.infrastructure;
+package collection.servidor.infrastructure.BD;
 
-import collection.servidor.domain.Colecao;
+import collection.servidor.domain.Obra;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
@@ -16,28 +16,27 @@ import java.util.List;
  * @author henri
  */
 @Repository
-public class DaoColecao {
+public class DaoObra {
     
     private Connection connection;
     
-    public DaoColecao(Connection connection) {
+    public DaoObra(Connection connection) {
         this.connection = connection;
     }
     
-    public Colecao create(String geracao, String nome, int ano) throws SQLException {
+    public Obra create(String titulo, int ano) throws SQLException {
         
         String sql = """
-            INSERT INTO colecao (geracao, nome, ano)
-            VALUES (?, ?, ?)
+            INSERT INTO obra (titulo, ano)
+            VALUES (?, ?)
             RETURNING idmh
         """;
         
         PreparedStatement statement = 
                 connection.prepareStatement(sql);
         
-        statement.setString(1, geracao);
-        statement.setString(2, nome);
-        statement.setInt(3, ano);
+        statement.setString(1, titulo);
+        statement.setInt(2, ano);
 
         ResultSet result = statement.executeQuery();
 
@@ -47,37 +46,14 @@ public class DaoColecao {
         result.close();
         statement.close();
         
-        return new Colecao(idmh, geracao, nome, ano);
-    }
-
-    public List<Integer> getAnosColecoes() throws SQLException {
-
-        String sql = """
-            SELECT DISTINCT ano
-            FROM colecao
-            ORDER BY ano DESC
-        """;
-
-        Statement statement = connection.createStatement();
-        ResultSet result = statement.executeQuery(sql);
-
-        List<Integer> anos = new ArrayList<>();
-
-        while (result.next()) {
-            anos.add(result.getInt("ano"));
-        }
-
-        result.close();
-        statement.close();
-
-        return anos;
+        return new Obra(idmh, titulo, ano);
     }
     
-    public Colecao getByIdmh(int idmh) throws SQLException {
+    public Obra getByIdmh(int idmh) throws SQLException {
 
         String sql = """
-            SELECT idmh, geracao, nome, ano
-            FROM colecao
+            SELECT idmh, titulo, ano
+            FROM obra
             WHERE idmh = ?
         """;
 
@@ -94,36 +70,34 @@ public class DaoColecao {
             return null;
         }
 
-        Colecao colecao = new Colecao(
+        Obra obra = new Obra(
                 result.getInt("idmh"),
-                result.getString("geracao"),
-                result.getString("nome"),
+                result.getString("titulo"),
                 result.getInt("ano")
         );
 
         result.close();
         statement.close();
 
-        return colecao;
+        return obra;
     }
     
-    public List<Colecao> getAll() throws SQLException {
+    public List<Obra> getAll() throws SQLException {
         
         String sql = """
-            SELECT idmh, geracao, nome, ano
-            FROM colecao
+            SELECT idmh, titulo, ano
+            FROM obra
         """;
         
         Statement statement = connection.createStatement();
         ResultSet result = statement.executeQuery(sql);
         
-        List<Colecao> colecoes = new ArrayList<>();
+        List<Obra> obras = new ArrayList<>();
         
         while (result.next()) {
-            colecoes.add(new Colecao(
+            obras.add(new Obra(
                     result.getInt("idmh"),
-                    result.getString("geracao"),
-                    result.getString("nome"),
+                    result.getString("titulo"),
                     result.getInt("ano")
             ));
         }
@@ -131,68 +105,68 @@ public class DaoColecao {
         result.close();
         statement.close();
         
-        return colecoes;
+        return obras;
     }
 
     public List<String> getAllNome() throws SQLException {
 
         String sql = """
-            SELECT DISTINCT l.nome
-            FROM colecao l
-            ORDER BY l.nome
+            SELECT DISTINCT o.titulo
+            FROM obra o
+            ORDER BY o.titulo
         """;
 
         Statement statement = connection.createStatement();
         ResultSet result = statement.executeQuery(sql);
 
-        List<String> colecoes = new ArrayList<>();
+        List<String> obras = new ArrayList<>();
 
         while (result.next()) {
-            colecoes.add(result.getString("nome"));
+            obras.add(result.getString("titulo"));
         }
 
         result.close();
         statement.close();
 
-        return colecoes;
+        return obras;
     }
 
-    public List<String> getByObras(List<String> obras) throws SQLException {
+    public List<String> getByColecaoNosAnos(List<Integer> anos) throws SQLException {
 
-        if (obras == null || obras.isEmpty()) {
+        if (anos == null || anos.isEmpty()) {
             return new ArrayList<>();
         }
 
         String placeholders = String.join(", ",
-                java.util.Collections.nCopies(obras.size(), "?"));
+                java.util.Collections.nCopies(anos.size(), "?"));
 
         String sql = """
-            SELECT DISTINCT l.nome
+            SELECT DISTINCT o.titulo
             FROM obra o
             JOIN colecao_obra co ON co.obra_idmh = o.idmh
-            JOIN colecao l ON l.idmh = co.colecao_idmh
-            WHERE o.titulo IN (%s)
-            ORDER BY l.nome
+            JOIN colecao c ON c.idmh = co.colecao_idmh
+            WHERE c.ano IN (%s)
+            ORDER BY o.titulo
         """.formatted(placeholders);
 
         PreparedStatement statement =
                 connection.prepareStatement(sql);
 
-        for (int i = 0; i < obras.size(); i++) {
-            statement.setString(i + 1, obras.get(i));
+        for (int i = 0; i < anos.size(); i++) {
+            statement.setInt(i + 1, anos.get(i));
         }
 
         ResultSet result = statement.executeQuery();
 
-        List<String> colecoes = new ArrayList<>();
+        List<String> obras = new ArrayList<>();
 
         while (result.next()) {
-            colecoes.add(result.getString("nome"));
+            obras.add(result.getString("titulo"));
         }
 
         result.close();
         statement.close();
 
-        return colecoes;
+        return obras;
     }
 }
