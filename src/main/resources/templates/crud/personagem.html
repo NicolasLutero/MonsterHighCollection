@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Personagens</title>
+    <link rel="stylesheet" th:href="@{/css/crud/personagem.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">Monster High Collection</div>
+    <nav class="navbar-links" aria-label="CRUD">
+        <a href="/crud/boneca">Bonecas</a>
+        <a href="/crud/colecao">Coleções</a>
+        <a href="/crud/obra">Obras</a>
+        <a href="/crud/personagem" class="active">Personagens</a>
+        <a href="/crud/acessorio">Acessórios</a>
+        <a href="/crud/oferta">Ofertas</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+    <section class="page-header">
+        <div>
+            <h1>Personagens</h1>
+            <p>Crie, consulte e altere os personagens da coleção.</p>
+        </div>
+        <button id="new-character-button" class="secondary-button" type="button">Novo personagem</button>
+    </section>
+
+    <section class="crud-layout">
+        <section class="panel list-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Personagens cadastrados</h2>
+                    <span id="character-count" class="panel-subtitle">0 personagens</span>
+                </div>
+                <input id="character-search" class="search-input" type="search" placeholder="Buscar personagem..." autocomplete="off">
+            </div>
+            <div id="characters-list" class="lines-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Novo personagem</h2>
+                    <span id="form-subtitle" class="panel-subtitle">Preencha os dados do personagem.</span>
+                </div>
+            </div>
+
+            <form id="character-form">
+                <input id="character-id" type="hidden">
+
+                <div class="form-grid">
+                    <div class="form-field full-width">
+                        <label for="character-name">Nome</label>
+                        <input id="character-name" name="nome" type="text" maxlength="150" placeholder="Nome do personagem" required>
+                    </div>
+                </div>
+
+                <div id="form-message" class="form-message" role="status"></div>
+
+                <div class="form-actions">
+                    <button id="cancel-button" class="secondary-button" type="button">Cancelar</button>
+                    <button id="delete-button" class="danger-button" type="button">Excluir</button>
+                    <button class="primary-button" type="submit">Salvar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+
+<script th:src="@{/js/crud/personagem.js}" defer></script>
+</body>
+</html>

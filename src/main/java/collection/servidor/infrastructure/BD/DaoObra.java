@@ -18,28 +18,24 @@ import java.util.List;
 @Repository
 public class DaoObra {
     
-    private Connection connection;
+    private final Connection connection;
     
     public DaoObra(Connection connection) {
         this.connection = connection;
     }
     
     public Obra create(String titulo, int ano) throws SQLException {
-        
         String sql = """
             INSERT INTO obra (titulo, ano)
             VALUES (?, ?)
             RETURNING idmh
         """;
         
-        PreparedStatement statement = 
-                connection.prepareStatement(sql);
-        
+        PreparedStatement statement = connection.prepareStatement(sql);
         statement.setString(1, titulo);
         statement.setInt(2, ano);
 
         ResultSet result = statement.executeQuery();
-
         result.next();
         int idmh = result.getInt("idmh");
 
@@ -47,6 +43,29 @@ public class DaoObra {
         statement.close();
         
         return new Obra(idmh, titulo, ano);
+    }
+
+    public void atualizar(int idmh, String titulo, int ano) throws SQLException {
+        String sql = """
+            UPDATE obra
+            SET titulo = ?, ano = ?
+            WHERE idmh = ?
+        """;
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, titulo);
+        statement.setInt(2, ano);
+        statement.setInt(3, idmh);
+        statement.executeUpdate();
+        statement.close();
+    }
+
+    public void excluir(int idmh) throws SQLException {
+        String sql = "DELETE FROM obra WHERE idmh = ?";
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, idmh);
+        statement.executeUpdate();
+        statement.close();
     }
     
     public Obra getByIdmh(int idmh) throws SQLException {
@@ -87,6 +106,7 @@ public class DaoObra {
         String sql = """
             SELECT idmh, titulo, ano
             FROM obra
+            ORDER BY titulo
         """;
         
         Statement statement = connection.createStatement();

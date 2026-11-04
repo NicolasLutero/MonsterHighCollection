@@ -18,7 +18,7 @@ import java.util.List;
 @Repository
 public class DaoPersonagem {
 
-    private Connection connection;
+    private final Connection connection;
 
     public DaoPersonagem(Connection connection) {
         this.connection = connection;
@@ -46,6 +46,28 @@ public class DaoPersonagem {
         statement.close();
 
         return new Personagem(idmh, nome);
+    }
+
+    public void atualizar(int idmh, String nome) throws SQLException {
+        String sql = """
+            UPDATE personagem
+            SET nome = ?
+            WHERE idmh = ?
+        """;
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, nome);
+        statement.setInt(2, idmh);
+        statement.executeUpdate();
+        statement.close();
+    }
+
+    public void excluir(int idmh) throws SQLException {
+        String sql = "DELETE FROM personagem WHERE idmh = ?";
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, idmh);
+        statement.executeUpdate();
+        statement.close();
     }
 
     public Personagem getByIdmh(int idmh) throws SQLException {
@@ -85,6 +107,7 @@ public class DaoPersonagem {
         String sql = """
             SELECT idmh, nome
             FROM personagem
+            ORDER BY nome
         """;
 
         Statement statement = connection.createStatement();

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Bonecas</title>
+    <link rel="stylesheet" th:href="@{/css/crud/boneca.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">Monster High Collection</div>
+    <nav class="navbar-links" aria-label="CRUD">
+        <a href="/crud/boneca" class="active">Bonecas</a>
+        <a href="/crud/colecao">Coleções</a>
+        <a href="/crud/obra">Obras</a>
+        <a href="/crud/personagem">Personagens</a>
+        <a href="/crud/acessorio">Acessórios</a>
+        <a href="/crud/oferta">Ofertas</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+
+    <section class="page-header">
+        <div>
+            <h1>Bonecas</h1>
+            <p>Crie, consulte e altere as bonecas da coleção.</p>
+        </div>
+        <button id="new-doll-button" class="secondary-button" type="button">Nova boneca</button>
+    </section>
+
+    <section class="crud-layout">
+
+        <section class="panel list-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Bonecas cadastradas</h2>
+                    <span id="doll-count" class="panel-subtitle">0 bonecas</span>
+                </div>
+                <input id="doll-search" class="search-input" type="search" placeholder="Buscar boneca..." autocomplete="off">
+            </div>
+            <div id="dolls-list" class="lines-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Nova boneca</h2>
+                    <span id="form-subtitle" class="panel-subtitle">Preencha os dados da boneca.</span>
+                </div>
+            </div>
+
+            <form id="doll-form">
+                <input id="doll-id" type="hidden">
+
+                <div class="form-grid">
+                    <div class="form-field full-width">
+                        <label for="doll-name">Nome</label>
+                        <input id="doll-name" name="nome" type="text" maxlength="150" placeholder="Nome da boneca" required>
+                    </div>
+                </div>
+
+                <div class="relation-section">
+                    <div class="relation-header">
+                        <div>
+                            <h3>Coleção</h3>
+                            <p>Selecione a coleção à qual a boneca pertence.</p>
+                        </div>
+                        <span id="selected-collection-count" class="selection-count">0 selecionadas</span>
+                    </div>
+
+                    <select id="collection-select" class="relation-select" name="colecao" required>
+                        <option value="">Selecione uma coleção</option>
+                    </select>
+                </div>
+
+                <div class="relation-section">
+                    <div class="relation-header">
+                        <div>
+                            <h3>Personagem</h3>
+                            <p>Selecione o personagem representado pela boneca.</p>
+                        </div>
+                        <span id="selected-character-count" class="selection-count">0 selecionadas</span>
+                    </div>
+
+                    <select id="character-select" class="relation-select" name="personagem" required>
+                        <option value="">Selecione um personagem</option>
+                    </select>
+                </div>
+
+                <div id="form-message" class="form-message" role="status"></div>
+
+                <div class="form-actions">
+                    <button id="cancel-button" class="secondary-button" type="button">Cancelar</button>
+                    <button id="delete-button" class="danger-button" type="button">Excluir</button>
+                    <button class="primary-button" type="submit">Salvar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+
+<script th:src="@{/js/crud/boneca.js(v=3)}" defer></script>
+</body>
+</html>

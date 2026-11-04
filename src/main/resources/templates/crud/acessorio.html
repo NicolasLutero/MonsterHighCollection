@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Acessórios</title>
+    <link rel="stylesheet" th:href="@{/css/crud/acessorio.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">Monster High Collection</div>
+    <nav class="navbar-links" aria-label="CRUD">
+        <a href="/crud/boneca">Bonecas</a>
+        <a href="/crud/colecao">Coleções</a>
+        <a href="/crud/obra">Obras</a>
+        <a href="/crud/personagem">Personagens</a>
+        <a href="/crud/acessorio" class="active">Acessórios</a>
+        <a href="/crud/oferta">Ofertas</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+    <section class="page-header">
+        <div>
+            <h1>Acessórios</h1>
+            <p>Crie, consulte e altere os acessórios das bonecas.</p>
+        </div>
+        <button id="new-accessory-button" class="secondary-button" type="button">Novo acessório</button>
+    </section>
+
+    <section class="crud-layout">
+        <section class="panel list-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Acessórios cadastrados</h2>
+                    <span id="accessory-count" class="panel-subtitle">0 acessórios</span>
+                </div>
+                <input id="accessory-search" class="search-input" type="search" placeholder="Buscar acessório..." autocomplete="off">
+            </div>
+            <div id="accessories-list" class="lines-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Novo acessório</h2>
+                    <span id="form-subtitle" class="panel-subtitle">Preencha os dados do acessório.</span>
+                </div>
+            </div>
+
+            <form id="accessory-form">
+                <input id="accessory-id" type="hidden">
+
+                <div class="form-grid">
+                    <div class="form-field full-width">
+                        <label for="accessory-name">Nome</label>
+                        <input id="accessory-name" name="nome" type="text" maxlength="150" placeholder="Nome do acessório" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="accessory-boneca">Boneca</label>
+                        <select id="accessory-boneca" name="boneca" required>
+                            <option value="">Selecione uma boneca</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div id="form-message" class="form-message" role="status"></div>
+
+                <div class="form-actions">
+                    <button id="cancel-button" class="secondary-button" type="button">Cancelar</button>
+                    <button id="delete-button" class="danger-button" type="button">Excluir</button>
+                    <button class="primary-button" type="submit">Salvar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+
+<script th:src="@{/js/crud/acessorio.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CRUD - Linha</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/crud/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">
+        Monster High Collection
+    </div>
+
+    <nav class="navbar-links" aria-label="CRUD">
+        <a class="active" href="/crud/linha">Linhas</a>
+        <a href="/crud/boneca">Bonecas</a>
+        <a href="/crud/acessorio">Acessórios</a>
+        <a href="/crud/personagem">Personagens</a>
+        <a href="/crud/obra">Obras</a>
+        <a href="/crud/lance">Lances</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+
+    <section class="page-header">
+        <div>
+            <h1>Linhas</h1>
+            <p>Crie, consulte e altere linhas da coleção.</p>
+        </div>
+
+        <button id="new-line-button" class="secondary-button" type="button">
+            Nova linha
+        </button>
+    </section>
+
+    <section class="crud-layout">
+
+        <!-- =====================================================
+             LISTA DE LINHAS
+             ===================================================== -->
+        <section class="panel list-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Linhas cadastradas</h2>
+                    <span id="line-count" class="panel-subtitle">
+                        0 linhas
+                    </span>
+                </div>
+
+                <input
+                    id="line-search"
+                    class="search-input"
+                    type="search"
+                    placeholder="Buscar linha..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div id="lines-list" class="lines-list">
+                <!-- Preenchido pelo JavaScript -->
+            </div>
+
+        </section>
+
+        <!-- =====================================================
+             FORMULÁRIO
+             ===================================================== -->
+        <section class="panel form-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Nova linha</h2>
+                    <span id="form-subtitle" class="panel-subtitle">
+                        Preencha os dados da linha.
+                    </span>
+                </div>
+            </div>
+
+            <form id="line-form">
+
+                <input id="line-id" type="hidden">
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label for="line-generation">
+                            Geração
+                        </label>
+
+                        <input
+                            id="line-generation"
+                            name="geracao"
+                            type="number"
+                            min="1"
+                            placeholder="Ex.: 1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="line-year">
+                            Ano
+                        </label>
+
+                        <input
+                            id="line-year"
+                            name="ano"
+                            type="number"
+                            min="1900"
+                            max="2100"
+                            placeholder="Ex.: 2010"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="line-name">
+                            Nome
+                        </label>
+
+                        <input
+                            id="line-name"
+                            name="nome"
+                            type="text"
+                            maxlength="150"
+                            placeholder="Nome da linha"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <!-- =================================================
+                     RELAÇÃO COM OBRAS
+                     ================================================= -->
+                <div class="relation-section">
+
+                    <div class="relation-header">
+                        <div>
+                            <h3>Obras relacionadas</h3>
+                            <p>
+                                Selecione as obras que pertencem a esta linha.
+                            </p>
+                        </div>
+
+                        <span id="selected-works-count"
+                              class="selection-count">
+                            0 selecionadas
+                        </span>
+                    </div>
+
+                    <div class="combo">
+
+                        <button
+                            id="works-combo-button"
+                            class="combo-button"
+                            type="button"
+                            aria-expanded="false"
+                        >
+                            <span id="works-combo-label">
+                                Selecionar obras
+                            </span>
+
+                            <span class="combo-arrow">▼</span>
+                        </button>
+
+                        <div id="works-combo"
+                             class="combo-content">
+
+                            <input
+                                id="works-search"
+                                class="combo-search"
+                                type="search"
+                                placeholder="Filtrar obras..."
+                                autocomplete="off"
+                            >
+
+                            <div class="combo-actions">
+                                <button id="select-all-works"
+                                        type="button">
+                                    Marcar todas
+                                </button>
+
+                                <button id="clear-all-works"
+                                        type="button">
+                                    Desmarcar todas
+                                </button>
+                            </div>
+
+                            <div id="works-options"
+                                 class="combo-options">
+                                <!-- Preenchido pelo JavaScript -->
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="form-message"
+                     class="form-message"
+                     role="status">
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                        id="cancel-button"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        Salvar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/crud/linha.js') }}"></script>
+
+</body>
+</html>

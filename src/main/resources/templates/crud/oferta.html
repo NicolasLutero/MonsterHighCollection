@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Ofertas</title>
+    <link rel="stylesheet" th:href="@{/css/crud/oferta.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">Monster High Collection</div>
+    <nav class="navbar-links" aria-label="CRUD">
+        <a href="/crud/boneca">Bonecas</a>
+        <a href="/crud/colecao">Coleções</a>
+        <a href="/crud/obra">Obras</a>
+        <a href="/crud/personagem">Personagens</a>
+        <a href="/crud/acessorio">Acessórios</a>
+        <a href="/crud/oferta" class="active">Ofertas</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+    <section class="page-header">
+        <div>
+            <h1>Ofertas</h1>
+            <p>Crie, consulte e altere as ofertas e associações.</p>
+        </div>
+        <button id="new-offer-button" class="secondary-button" type="button">Nova oferta</button>
+    </section>
+
+    <section class="crud-layout">
+        <section class="panel list-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Ofertas cadastradas</h2>
+                    <span id="offer-count" class="panel-subtitle">0 ofertas</span>
+                </div>
+                <input id="offer-search" class="search-input" type="search" placeholder="Buscar oferta..." autocomplete="off">
+            </div>
+            <div id="offers-list" class="lines-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Nova oferta</h2>
+                    <span id="form-subtitle" class="panel-subtitle">Preencha os dados da oferta.</span>
+                </div>
+            </div>
+
+            <form id="offer-form">
+                <input id="offer-id" type="hidden">
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="offer-value">Valor</label>
+                        <input id="offer-value" name="valor" type="number" min="0" step="0.01" placeholder="Ex.: 249.90" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="offer-value-predicted">Valor estimado dos itens</label>
+                        <input id="offer-value-predicted" name="valorPrevisto" type="number" step="0.01" value="0.00" readonly>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="offer-date">Data</label>
+                        <input id="offer-date" name="data" type="date" required>
+                    </div>
+                </div>
+
+                <div class="relation-section">
+                    <div class="relation-header">
+                        <div>
+                            <h3>Bonecas</h3>
+                            <p>Selecione as bonecas relacionadas.</p>
+                        </div>
+                    </div>
+                    <input id="offer-bonecas-search" class="search-input selection-search" type="search" placeholder="Buscar bonecas..." autocomplete="off">
+                    <div id="offer-bonecas" class="checkbox-list"></div>
+                </div>
+
+                <div class="relation-section">
+                    <div class="relation-header">
+                        <div>
+                            <h3>Acessórios</h3>
+                            <p>Selecione os acessórios relacionados.</p>
+                        </div>
+                    </div>
+                    <input id="offer-acessorios-search" class="search-input selection-search" type="search" placeholder="Buscar acessórios..." autocomplete="off">
+                    <div id="offer-acessorios" class="checkbox-list"></div>
+                </div>
+
+                <div id="form-message" class="form-message" role="status"></div>
+
+                <div class="form-actions">
+                    <button id="cancel-button" class="secondary-button" type="button">Cancelar</button>
+                    <button id="delete-button" class="danger-button" type="button">Excluir</button>
+                    <button class="primary-button" type="submit">Salvar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+
+<script th:src="@{/js/crud/oferta.js(v=2)}" defer></script>
+</body>
+</html>

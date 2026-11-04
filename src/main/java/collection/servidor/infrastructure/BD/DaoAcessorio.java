@@ -21,30 +21,27 @@ import java.util.Map;
 @Repository
 public class DaoAcessorio {
     
-    private Connection connection;
-    private DaoBoneca bonecaDAO;
+    private final Connection connection;
+    private final DaoBoneca bonecaDAO;
     
     public DaoAcessorio(Connection connection) {
         this.connection = connection;
         this.bonecaDAO = new DaoBoneca(connection);
     }
     
-    public Acessorio create(String nome, int bonecaIdmh) throws SQLException {
-        
+    public Acessorio create(String nome, int bonecaIdmh, double valorEstimado) throws SQLException {
         String sql = """
-            INSERT INTO acessorio (nome, boneca_idmg)
-            VALUES (?, ?)
+            INSERT INTO acessorio (nome, boneca_idmh, valor_estimado)
+            VALUES (?, ?, ?)
             RETURNING idmh
         """;
         
-        PreparedStatement statement = 
-                connection.prepareStatement(sql);
-        
+        PreparedStatement statement = connection.prepareStatement(sql);
         statement.setString(1, nome);
         statement.setInt(2, bonecaIdmh);
+        statement.setDouble(3, valorEstimado);
 
         ResultSet result = statement.executeQuery();
-
         result.next();
         int idmh = result.getInt("idmh");
 
@@ -53,13 +50,81 @@ public class DaoAcessorio {
         
         Boneca boneca = bonecaDAO.getByIdmh(bonecaIdmh);
         
-        return new Acessorio(idmh, nome, boneca, 0.0);
+        return new Acessorio(idmh, nome, boneca, valorEstimado);
+    }
+
+    public Acessorio create(String nome, int bonecaIdmh) throws SQLException {
+        String sql = """
+            INSERT INTO acessorio (nome, boneca_idmh)
+            VALUES (?, ?)
+            RETURNING idmh
+        """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, nome);
+            statement.setInt(2, bonecaIdmh);
+
+            try (ResultSet result = statement.executeQuery()) {
+                result.next();
+                return new Acessorio(
+                        result.getInt("idmh"),
+                        nome,
+                        bonecaDAO.getByIdmh(bonecaIdmh),
+                        0.0
+                );
+            }
+        }
+    }
+
+    public void atualizar(int idmh, String nome, int bonecaIdmh, double valorEstimado) throws SQLException {
+        String sql = """
+            UPDATE acessorio
+            SET nome = ?, boneca_idmh = ?, valor_estimado = ?
+            WHERE idmh = ?
+        """;
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, nome);
+        statement.setInt(2, bonecaIdmh);
+        statement.setDouble(3, valorEstimado);
+        statement.setInt(4, idmh);
+        statement.executeUpdate();
+        statement.close();
+    }
+
+    public void atualizar(int idmh, String nome, int bonecaIdmh) throws SQLException {
+        String sql = """
+            UPDATE acessorio
+            SET nome = ?, boneca_idmh = ?
+            WHERE idmh = ?
+        """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, nome);
+            statement.setInt(2, bonecaIdmh);
+            statement.setInt(3, idmh);
+            statement.executeUpdate();
+        }
+    }
+
+    public void excluir(int idmh) throws SQLException {
+        String sqlOfertas = "DELETE FROM acessorio_oferta WHERE acessorio_idmh = ?";
+        PreparedStatement ofertasStatement = connection.prepareStatement(sqlOfertas);
+        ofertasStatement.setInt(1, idmh);
+        ofertasStatement.executeUpdate();
+        ofertasStatement.close();
+
+        String sql = "DELETE FROM acessorio WHERE idmh = ?";
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, idmh);
+        statement.executeUpdate();
+        statement.close();
     }
     
     public Acessorio getByIdmh(int idmh) throws SQLException {
 
         String sql = """
-            SELECT idmh, nome, boneca_idmh
+            SELECT idmh, nome, boneca_idmh, valor_estimado
             FROM acessorio
             WHERE idmh = ?
         """;
@@ -95,8 +160,9 @@ public class DaoAcessorio {
     public List<Acessorio> getAll() throws SQLException {
         
         String sql = """
-            SELECT idmh, nome, boneca_idmh
+            SELECT idmh, nome, boneca_idmh, valor_estimado
             FROM acessorio
+            ORDER BY nome
         """;
         
         Statement statement = connection.createStatement();
@@ -117,6 +183,41 @@ public class DaoAcessorio {
         result.close();
         statement.close();
         
+        return acessorios;
+    }
+
+    public List<Map<String, Object>> getAllDetalhado() throws SQLException {
+        String sql = """
+            SELECT a.idmh,
+                   a.nome,
+                   a.valor_estimado,
+                   b.idmh AS boneca_idmh,
+                   b.nome AS boneca_nome
+            FROM acessorio a
+            LEFT JOIN boneca b ON b.idmh = a.boneca_idmh
+            ORDER BY a.nome
+        """;
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet result = statement.executeQuery();
+
+        List<Map<String, Object>> acessorios = new ArrayList<>();
+        while (result.next()) {
+            Map<String, Object> acessorio = new HashMap<>();
+            acessorio.put("idmh", result.getInt("idmh"));
+            acessorio.put("nome", result.getString("nome"));
+            acessorio.put("valor_estimado", result.getDouble("valor_estimado"));
+
+            Map<String, Object> boneca = new HashMap<>();
+            boneca.put("idmh", result.getInt("boneca_idmh"));
+            boneca.put("nome", result.getString("boneca_nome"));
+            acessorio.put("boneca", boneca);
+
+            acessorios.add(acessorio);
+        }
+
+        result.close();
+        statement.close();
         return acessorios;
     }
 

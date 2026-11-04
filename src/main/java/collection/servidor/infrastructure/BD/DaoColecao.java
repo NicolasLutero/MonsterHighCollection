@@ -18,36 +18,56 @@ import java.util.List;
 @Repository
 public class DaoColecao {
     
-    private Connection connection;
+    private final Connection connection;
     
     public DaoColecao(Connection connection) {
         this.connection = connection;
     }
     
-    public Colecao create(String geracao, String nome, int ano) throws SQLException {
-        
+    public Colecao create(int geracao, String nome, int ano) throws SQLException {
         String sql = """
             INSERT INTO colecao (geracao, nome, ano)
             VALUES (?, ?, ?)
             RETURNING idmh
         """;
         
-        PreparedStatement statement = 
-                connection.prepareStatement(sql);
-        
-        statement.setString(1, geracao);
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, geracao);
         statement.setString(2, nome);
         statement.setInt(3, ano);
 
         ResultSet result = statement.executeQuery();
-
         result.next();
         int idmh = result.getInt("idmh");
 
         result.close();
         statement.close();
         
-        return new Colecao(idmh, geracao, nome, ano);
+        return new Colecao(idmh, String.valueOf(geracao), nome, ano);
+    }
+
+    public void atualizar(int idmh, int geracao, String nome, int ano) throws SQLException {
+        String sql = """
+            UPDATE colecao
+            SET geracao = ?, nome = ?, ano = ?
+            WHERE idmh = ?
+        """;
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, geracao);
+        statement.setString(2, nome);
+        statement.setInt(3, ano);
+        statement.setInt(4, idmh);
+        statement.executeUpdate();
+        statement.close();
+    }
+
+    public void excluir(int idmh) throws SQLException {
+        String sql = "DELETE FROM colecao WHERE idmh = ?";
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, idmh);
+        statement.executeUpdate();
+        statement.close();
     }
 
     public List<Integer> getAnosColecoes() throws SQLException {
@@ -96,7 +116,7 @@ public class DaoColecao {
 
         Colecao colecao = new Colecao(
                 result.getInt("idmh"),
-                result.getString("geracao"),
+                String.valueOf(result.getInt("geracao")),
                 result.getString("nome"),
                 result.getInt("ano")
         );
@@ -112,6 +132,7 @@ public class DaoColecao {
         String sql = """
             SELECT idmh, geracao, nome, ano
             FROM colecao
+            ORDER BY nome
         """;
         
         Statement statement = connection.createStatement();
@@ -122,7 +143,7 @@ public class DaoColecao {
         while (result.next()) {
             colecoes.add(new Colecao(
                     result.getInt("idmh"),
-                    result.getString("geracao"),
+                    String.valueOf(result.getInt("geracao")),
                     result.getString("nome"),
                     result.getInt("ano")
             ));

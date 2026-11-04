@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Obras</title>
+    <link rel="stylesheet" th:href="@{/css/crud/obra.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">Monster High Collection</div>
+    <nav class="navbar-links" aria-label="CRUD">
+        <a href="/crud/boneca">Bonecas</a>
+        <a href="/crud/colecao">Coleções</a>
+        <a href="/crud/obra" class="active">Obras</a>
+        <a href="/crud/personagem">Personagens</a>
+        <a href="/crud/acessorio">Acessórios</a>
+        <a href="/crud/oferta">Ofertas</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+    <section class="page-header">
+        <div>
+            <h1>Obras</h1>
+            <p>Crie, consulte e altere as obras da coleção.</p>
+        </div>
+        <button id="new-work-button" class="secondary-button" type="button">Nova obra</button>
+    </section>
+
+    <section class="crud-layout">
+        <section class="panel list-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Obras cadastradas</h2>
+                    <span id="work-count" class="panel-subtitle">0 obras</span>
+                </div>
+                <input id="work-search" class="search-input" type="search" placeholder="Buscar obra..." autocomplete="off">
+            </div>
+            <div id="works-list" class="lines-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Nova obra</h2>
+                    <span id="form-subtitle" class="panel-subtitle">Preencha os dados da obra.</span>
+                </div>
+            </div>
+
+            <form id="work-form">
+                <input id="work-id" type="hidden">
+
+                <div class="form-grid">
+                    <div class="form-field full-width">
+                        <label for="work-title">Título</label>
+                        <input id="work-title" name="titulo" type="text" maxlength="150" placeholder="Título da obra" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="work-year">Ano</label>
+                        <input id="work-year" name="ano" type="number" min="1900" max="2100" placeholder="Ex.: 2010" required>
+                    </div>
+                </div>
+
+                <div id="form-message" class="form-message" role="status"></div>
+
+                <div class="form-actions">
+                    <button id="cancel-button" class="secondary-button" type="button">Cancelar</button>
+                    <button id="delete-button" class="danger-button" type="button">Excluir</button>
+                    <button class="primary-button" type="submit">Salvar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+
+<script th:src="@{/js/crud/obra.js}" defer></script>
+</body>
+</html>

@@ -92,6 +92,7 @@ public class AtualizarPrevisoes {
 
             daoBoneca.atualizarValoresEstimados(valoresBonecas);
             daoAcessorio.atualizarValoresEstimados(valoresAcessorios);
+            daoOferta.atualizarValoresPrevistosPelosItens();
 
         } catch (SQLException e) {
             throw new RuntimeException(

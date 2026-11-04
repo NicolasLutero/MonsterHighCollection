@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Coleções</title>
+    <link rel="stylesheet" th:href="@{/css/crud/colecao.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-title">Monster High Collection</div>
+    <nav class="navbar-links" aria-label="CRUD">
+        <a href="/crud/boneca">Bonecas</a>
+        <a href="/crud/colecao" class="active">Coleções</a>
+        <a href="/crud/obra">Obras</a>
+        <a href="/crud/personagem">Personagens</a>
+        <a href="/crud/acessorio">Acessórios</a>
+        <a href="/crud/oferta">Ofertas</a>
+    </nav>
+</header>
+
+<main class="crud-page">
+    <section class="page-header">
+        <div>
+            <h1>Coleções</h1>
+            <p>Crie, consulte e altere as coleções da coleção.</p>
+        </div>
+        <button id="new-collection-button" class="secondary-button" type="button">Nova coleção</button>
+    </section>
+
+    <section class="crud-layout">
+        <section class="panel list-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Coleções cadastradas</h2>
+                    <span id="collection-count" class="panel-subtitle">0 coleções</span>
+                </div>
+                <input id="collection-search" class="search-input" type="search" placeholder="Buscar coleção..." autocomplete="off">
+            </div>
+            <div id="collections-list" class="lines-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 id="form-title">Nova coleção</h2>
+                    <span id="form-subtitle" class="panel-subtitle">Preencha os dados da coleção.</span>
+                </div>
+            </div>
+
+            <form id="collection-form">
+                <input id="collection-id" type="hidden">
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="collection-name">Nome</label>
+                        <input id="collection-name" name="nome" type="text" maxlength="150" placeholder="Nome da coleção" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="collection-generation">Geração</label>
+                        <input id="collection-generation" name="geracao" type="number" min="1" max="99" placeholder="Ex.: 1" required>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="collection-year">Ano</label>
+                        <input id="collection-year" name="ano" type="number" min="1900" max="2100" placeholder="Ex.: 2010" required>
+                    </div>
+                </div>
+
+                <div id="form-message" class="form-message" role="status"></div>
+
+                <div class="form-actions">
+                    <button id="cancel-button" class="secondary-button" type="button">Cancelar</button>
+                    <button id="delete-button" class="danger-button" type="button">Excluir</button>
+                    <button class="primary-button" type="submit">Salvar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+
+<script th:src="@{/js/crud/colecao.js}" defer></script>
+</body>
+</html>
