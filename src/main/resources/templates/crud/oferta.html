@@ -26,7 +26,10 @@
             <h1>Ofertas</h1>
             <p>Crie, consulte e altere as ofertas e associações.</p>
         </div>
-        <button id="new-offer-button" class="secondary-button" type="button">Nova oferta</button>
+        <div class="page-header-actions">
+            <button id="analyze-offer-button" class="secondary-button" type="button">Analisar</button>
+            <button id="new-offer-button" class="secondary-button" type="button">Nova oferta</button>
+        </div>
     </section>
 
     <section class="crud-layout">
@@ -103,6 +106,54 @@
     </section>
 </main>
 
-<script th:src="@{/js/crud/oferta.js(v=2)}" defer></script>
+<section id="offer-analysis-panel" class="analysis-overlay" role="dialog" aria-modal="true"
+         aria-labelledby="analysis-title" aria-hidden="true" hidden>
+    <div class="analysis-panel">
+        <header class="analysis-header">
+            <div>
+                <h2 id="analysis-title">Análise da oferta</h2>
+                <p id="analysis-date" class="analysis-date"></p>
+            </div>
+            <button id="close-analysis-button" class="primary-button" type="button">Fechar</button>
+        </header>
+
+        <div class="analysis-summary" aria-live="polite">
+            <div class="analysis-metric">
+                <span>Valor ofertado</span>
+                <strong id="analysis-offer-value"></strong>
+            </div>
+            <div class="analysis-metric">
+                <span>Valor estimado dos itens</span>
+                <strong id="analysis-predicted-value"></strong>
+            </div>
+            <div id="analysis-difference-card" class="analysis-metric">
+                <span>Diferença (oferta − estimativa)</span>
+                <strong id="analysis-difference"></strong>
+                <small id="analysis-difference-percent"></small>
+            </div>
+        </div>
+
+        <p class="analysis-explanation">
+            O valor ofertado de cada item é distribuído proporcionalmente ao seu valor estimado.
+            A análise considera os itens e estimativas cadastrados, mas não ajusta por conservação.
+        </p>
+
+        <div class="analysis-table-container">
+            <table class="analysis-table">
+                <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Valor estimado</th>
+                    <th scope="col">Parcela do valor ofertado</th>
+                </tr>
+                </thead>
+                <tbody id="analysis-items"></tbody>
+            </table>
+        </div>
+        <p id="analysis-empty" class="analysis-empty" hidden></p>
+    </div>
+</section>
+
+<script th:src="@{/js/crud/oferta.js(v=3)}" defer></script>
 </body>
 </html>

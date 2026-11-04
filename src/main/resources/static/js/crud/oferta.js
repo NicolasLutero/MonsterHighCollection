@@ -25,7 +25,20 @@ const elements = {
     bonecasList: document.getElementById("offer-bonecas"),
     acessoriosList: document.getElementById("offer-acessorios"),
     bonecasSearch: document.getElementById("offer-bonecas-search"),
-    acessoriosSearch: document.getElementById("offer-acessorios-search")
+    acessoriosSearch: document.getElementById("offer-acessorios-search"),
+    analyzeButton: document.getElementById("analyze-offer-button"),
+    analysisPanel: document.getElementById("offer-analysis-panel"),
+    closeAnalysisButton: document.getElementById("close-analysis-button"),
+    analysisDate: document.getElementById("analysis-date"),
+    analysisOfferValue: document.getElementById("analysis-offer-value"),
+    analysisPredictedValue: document.getElementById("analysis-predicted-value"),
+    analysisDifference: document.getElementById("analysis-difference"),
+    analysisDifferencePercent: document.getElementById("analysis-difference-percent"),
+    analysisDifferenceCard: document.getElementById("analysis-difference-card"),
+    analysisItems: document.getElementById("analysis-items"),
+    analysisEmpty: document.getElementById("analysis-empty"),
+    navbar: document.querySelector(".navbar"),
+    page: document.querySelector(".crud-page")
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -43,6 +56,8 @@ function prepararEventos() {
     elements.search.addEventListener("input", () => renderizarOfertas(elements.search.value));
     elements.bonecasSearch.addEventListener("input", () => renderizarCheckboxesBonecas(elements.bonecasSearch.value));
     elements.acessoriosSearch.addEventListener("input", () => renderizarCheckboxesAcessorios(elements.acessoriosSearch.value));
+    elements.analyzeButton.addEventListener("click", analisarOfertaSelecionada);
+    elements.closeAnalysisButton.addEventListener("click", fecharPainelAnalise);
 }
 
 async function carregarBonecas() {
@@ -152,6 +167,99 @@ function formatarMoeda(valor) {
         style: "currency",
         currency: "BRL"
     });
+}
+
+function analisarOfertaSelecionada() {
+    if (!elements.form.reportValidity()) {
+        return;
+    }
+
+    const bonecaIds = new Set(state.bonecasSelecionadas.map(Number));
+    const acessorioIds = new Set(state.acessoriosSelecionados.map(Number));
+    const itens = [
+        ...state.bonecas
+            .filter((boneca) => bonecaIds.has(Number(boneca.idmh)))
+            .map((boneca) => ({ nome: boneca.nome, valor: Number(boneca.valor_estimado || 0) })),
+        ...state.acessorios
+            .filter((acessorio) => acessorioIds.has(Number(acessorio.idmh)))
+            .map((acessorio) => ({ nome: acessorio.nome, valor: Number(acessorio.valor_estimado || 0) }))
+    ];
+
+    const valorOfertado = Number(elements.valor.value);
+    const valorEstimado = itens.reduce((total, item) => total + item.valor, 0);
+    const diferenca = Math.round((valorOfertado - valorEstimado) * 100) / 100;
+    const percentual = valorEstimado > 0 ? (diferenca / valorEstimado) * 100 : null;
+
+    elements.analysisDate.textContent = `Data da oferta: ${formatarData(elements.data.value)}`;
+    elements.analysisOfferValue.textContent = formatarMoeda(valorOfertado);
+    elements.analysisPredictedValue.textContent = formatarMoeda(valorEstimado);
+    elements.analysisDifference.textContent = `${diferenca > 0 ? "+" : ""}${formatarMoeda(diferenca)}`;
+    elements.analysisDifferencePercent.textContent = percentual === null
+        ? "Percentual indisponível: os itens não têm valor estimado positivo."
+        : `${percentual > 0 ? "+" : ""}${percentual.toFixed(2).replace(".", ",")}% em relação ao valor estimado`;
+    elements.analysisDifferenceCard.classList.toggle("above", diferenca > 0);
+    elements.analysisDifferenceCard.classList.toggle("below", diferenca < 0);
+    renderizarItensAnalise(itens, valorOfertado, valorEstimado);
+    elements.analysisPanel.hidden = false;
+    elements.analysisPanel.setAttribute("aria-hidden", "false");
+    elements.navbar.inert = true;
+    elements.page.inert = true;
+    document.body.classList.add("analysis-open");
+    elements.closeAnalysisButton.focus();
+}
+
+function renderizarItensAnalise(itens, valorOfertado, valorEstimado) {
+    elements.analysisItems.replaceChildren();
+    elements.analysisEmpty.hidden = itens.length > 0;
+    elements.analysisEmpty.textContent = itens.length === 0
+        ? "Esta oferta não possui itens associados."
+        : "";
+
+    if (itens.length === 0) {
+        elements.analysisItems.closest(".analysis-table-container").hidden = true;
+        return;
+    }
+
+    elements.analysisItems.closest(".analysis-table-container").hidden = false;
+    let valorDistribuido = 0;
+
+    itens.forEach((item, index) => {
+        const parcela = valorEstimado > 0
+            ? index === itens.length - 1
+                ? Math.round((valorOfertado - valorDistribuido) * 100) / 100
+                : Math.round((valorOfertado * item.valor / valorEstimado) * 100) / 100
+            : null;
+        if (parcela !== null) {
+            valorDistribuido += parcela;
+        }
+
+        const row = document.createElement("tr");
+        const nome = document.createElement("td");
+        nome.textContent = item.nome;
+        const estimado = document.createElement("td");
+        estimado.textContent = formatarMoeda(item.valor);
+        const parcelaCell = document.createElement("td");
+        parcelaCell.textContent = parcela === null
+            ? "Indisponível (sem estimativa)"
+            : formatarMoeda(parcela);
+        row.append(nome, estimado, parcelaCell);
+        elements.analysisItems.appendChild(row);
+    });
+}
+
+function formatarData(data) {
+    if (!data) return "Data não informada";
+    const [ano, mes, dia] = data.split("-");
+    return `${dia}/${mes}/${ano}`;
+}
+
+function fecharPainelAnalise() {
+    elements.analysisPanel.hidden = true;
+    elements.analysisPanel.setAttribute("aria-hidden", "true");
+    elements.navbar.inert = false;
+    elements.page.inert = false;
+    document.body.classList.remove("analysis-open");
+    elements.analyzeButton.focus();
 }
 
 async function carregarOfertas() {
