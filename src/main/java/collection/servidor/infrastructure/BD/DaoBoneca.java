@@ -1,446 +1,219 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package collection.servidor.infrastructure.BD;
 
 import collection.servidor.domain.Boneca;
-import collection.servidor.domain.Colecao;
+import collection.servidor.infrastructure.mappers.BonecaMapper;
+import collection.servidor.infrastructure.orm.*;
+import collection.servidor.infrastructure.repositories.*;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.*;
 
-/**
- *
- * @author henri
- */
 @Repository
 public class DaoBoneca {
-    
-    private final Connection connection;
-    private DaoColecao colecaoDAO;
-    
-    public DaoBoneca(Connection connection) {
-        this.connection = connection;
-        this.colecaoDAO = new DaoColecao(connection);
+
+    private final BonecaJpaRepository bonecaRepo;
+    private final ColecaoJpaRepository colecaoRepo;
+    private final PersonagemJpaRepository personagemRepo;
+    private final AcessorioJpaRepository acessorioRepo;
+    private final OfertaJpaRepository ofertaRepo;
+    private final BonecaMapper mapper;
+
+    public DaoBoneca(
+            BonecaJpaRepository bonecaRepo,
+            ColecaoJpaRepository colecaoRepo,
+            PersonagemJpaRepository personagemRepo,
+            AcessorioJpaRepository acessorioRepo,
+            OfertaJpaRepository ofertaRepo,
+            BonecaMapper mapper) {
+        this.bonecaRepo = bonecaRepo;
+        this.colecaoRepo = colecaoRepo;
+        this.personagemRepo = personagemRepo;
+        this.acessorioRepo = acessorioRepo;
+        this.ofertaRepo = ofertaRepo;
+        this.mapper = mapper;
     }
-    
+
+    @Transactional
     public Boneca create(String nome, int colecaoIdmh, double valorEstimado) throws SQLException {
-        
-        String sql = """
-            INSERT INTO boneca (nome, colecao_idmh, valor_estimado)
-            VALUES (?, ?, ?)
-            RETURNING idmh
-        """;
-        
-        PreparedStatement statement = 
-                connection.prepareStatement(sql);
-        
-        statement.setString(1, nome);
-        statement.setInt(2, colecaoIdmh);
-        statement.setDouble(3, valorEstimado);
-
-        ResultSet result = statement.executeQuery();
-
-        result.next();
-        int idmh = result.getInt("idmh");
-
-        result.close();
-        statement.close();
-        
-        Colecao colecao = colecaoDAO.getByIdmh(colecaoIdmh);
-        
-        return new Boneca(idmh, nome, colecao, valorEstimado);
+        ColecaoOrm colecao = colecaoRepo.findById(colecaoIdmh).orElse(null);
+        BonecaOrm orm = new BonecaOrm(null, nome, colecao, BigDecimal.valueOf(valorEstimado));
+        return mapper.toDomain(bonecaRepo.save(orm));
     }
 
+    @Transactional
     public Boneca create(String nome, int colecaoIdmh) throws SQLException {
-        String sql = """
-            INSERT INTO boneca (nome, colecao_idmh)
-            VALUES (?, ?)
-            RETURNING idmh
-        """;
-
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, nome);
-            statement.setInt(2, colecaoIdmh);
-
-            try (ResultSet result = statement.executeQuery()) {
-                result.next();
-                return new Boneca(
-                        result.getInt("idmh"),
-                        nome,
-                        colecaoDAO.getByIdmh(colecaoIdmh),
-                        0.0
-                );
-            }
-        }
+        ColecaoOrm colecao = colecaoRepo.findById(colecaoIdmh).orElse(null);
+        BonecaOrm orm = new BonecaOrm(null, nome, colecao, null);
+        return mapper.toDomain(bonecaRepo.save(orm));
     }
-    
+
     public Boneca getByIdmh(int idmh) throws SQLException {
-
-        String sql = """
-            SELECT idmh, nome, colecao_idmh, valor_estimado
-            FROM boneca
-            WHERE idmh = ?
-        """;
-
-        PreparedStatement statement =
-                connection.prepareStatement(sql);
-
-        statement.setInt(1, idmh);
-
-        ResultSet result = statement.executeQuery();
-
-        if (!result.next()) {
-            result.close();
-            statement.close();
-            return null;
-        }
-        
-        Colecao colecao = colecaoDAO.getByIdmh(result.getInt("colecao_idmh"));
-
-        Boneca boneca = new Boneca(
-                result.getInt("idmh"),
-                result.getString("nome"),
-                colecao,
-                result.getDouble("valor_estimado")
-        );
-
-        result.close();
-        statement.close();
-
-        return boneca;
+        return bonecaRepo.findById(idmh).map(mapper::toDomain).orElse(null);
     }
-    
+
     public List<Boneca> getAll() throws SQLException {
-        
-        String sql = """
-            SELECT idmh, nome, colecao_idmh, valor_estimado
-            FROM boneca
-        """;
-        
-        Statement statement = connection.createStatement();
-        ResultSet result = statement.executeQuery(sql);
-        
-        List<Boneca> bonecas = new ArrayList<>();
-        
-        while (result.next()) {
-            Colecao colecao = colecaoDAO.getByIdmh(result.getInt("colecao_idmh"));
-            bonecas.add(new Boneca(
-                    result.getInt("idmh"),
-                    result.getString("nome"),
-                    colecao,
-                    result.getDouble("valor_estimado")
-            ));
-        }
-        
-        result.close();
-        statement.close();
-        
-        return bonecas;
+        return bonecaRepo.findAll().stream().map(mapper::toDomain).toList();
     }
 
+    @Transactional(readOnly = true)
     public List<Map<String, Object>> getByColecoesAndPersonagens(
             List<String> colecoes,
             List<String> personagens) throws SQLException {
 
-        String sql = """
-            SELECT
-                b.idmh,
-                b.nome,
-                c.nome AS colecao,
-                ARRAY_AGG(DISTINCT p.nome ORDER BY p.nome) AS personagens,
-                b.valor_estimado
-            FROM boneca AS b
-    
-            LEFT JOIN colecao AS c
-                ON c.idmh = b.colecao_idmh
-    
-            LEFT JOIN boneca_personagem AS bp
-                ON bp.boneca_idmh = b.idmh
-    
-            LEFT JOIN personagem AS p
-                ON p.idmh = bp.personagem_idmh
-    
-            WHERE (? = '{}' OR c.nome = ANY(?))
-              AND (? = '{}' OR p.nome = ANY(?))
-    
-            GROUP BY
-                b.idmh,
-                b.nome,
-                c.nome,
-                b.valor_estimado
-    
-            ORDER BY b.nome
-        """;
+        List<BonecaOrm> todas = bonecaRepo.findAllByOrderByNomeAsc();
+        List<Map<String, Object>> resultado = new ArrayList<>();
 
-        PreparedStatement statement = connection.prepareStatement(sql);
+        for (BonecaOrm b : todas) {
+            String nomeColecao = b.getColecao() != null ? b.getColecao().getNome() : null;
+            boolean matchColecao = colecoes == null || colecoes.isEmpty()
+                    || (nomeColecao != null && colecoes.contains(nomeColecao));
 
-        Array sqlColecoes = connection.createArrayOf(
-                "text",
-                colecoes.toArray()
-        );
+            boolean matchPersonagem = personagens == null || personagens.isEmpty()
+                    || b.getPersonagens().stream().anyMatch(p -> personagens.contains(p.getNome()));
 
-        Array sqlPersonagens = connection.createArrayOf(
-                "text",
-                personagens.toArray()
-        );
+            if (matchColecao && matchPersonagem) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("idmh", b.getIdmh());
+                map.put("nome", b.getNome());
+                map.put("colecao", nomeColecao);
 
-        statement.setArray(1, sqlColecoes);
-        statement.setArray(2, sqlColecoes);
-        statement.setArray(3, sqlPersonagens);
-        statement.setArray(4, sqlPersonagens);
+                List<String> nomesPersonagens = b.getPersonagens().stream()
+                        .map(PersonagemOrm::getNome)
+                        .distinct()
+                        .sorted()
+                        .toList();
 
-        ResultSet result = statement.executeQuery();
+                if (!nomesPersonagens.isEmpty()) {
+                    map.put("personagens", nomesPersonagens);
+                } else {
+                    map.put("personagens", List.of("Sem Personagem Associado"));
+                }
 
-        List<Map<String, Object>> bonecas = new ArrayList<>();
-
-        while (result.next()) {
-            Map<String, Object> boneca = new HashMap<>();
-
-            boneca.put("idmh", result.getInt("idmh"));
-            boneca.put("nome", result.getString("nome"));
-            boneca.put("colecao", result.getString("colecao"));
-
-            Array arrayPersonagens = result.getArray("personagens");
-
-            if (arrayPersonagens != null) {
-                boneca.put(
-                        "personagens",
-                        Arrays.asList((String[]) arrayPersonagens.getArray())
-                );
-            } else {
-                boneca.put("personagens", List.of("Sem Personagem Associado"));
+                map.put("valor_estimado", b.getValorEstimado());
+                resultado.add(map);
             }
-
-            boneca.put(
-                    "valor_estimado",
-                    result.getObject("valor_estimado")
-            );
-
-            bonecas.add(boneca);
         }
-
-        result.close();
-        statement.close();
-
-        return bonecas;
+        return resultado;
     }
 
+    @Transactional(readOnly = true)
     public List<Map<String, Object>> getAllDetalhado() throws SQLException {
-        String sql = """
-            SELECT
-                b.idmh,
-                b.nome,
-                c.idmh AS colecao_idmh,
-                c.nome AS colecao_nome,
-                c.ano AS colecao_ano,
-                c.geracao AS colecao_geracao,
-                personagens.ids AS personagens_ids,
-                personagens.nomes AS personagens_nomes
-            FROM boneca AS b
-            LEFT JOIN colecao AS c ON c.idmh = b.colecao_idmh
-            LEFT JOIN LATERAL (
-                SELECT
-                    ARRAY_AGG(p.idmh ORDER BY p.idmh) AS ids,
-                    ARRAY_AGG(p.nome ORDER BY p.idmh) AS nomes
-                FROM (
-                    SELECT DISTINCT personagem.idmh, personagem.nome
-                    FROM boneca_personagem
-                    INNER JOIN personagem ON personagem.idmh = boneca_personagem.personagem_idmh
-                    WHERE boneca_personagem.boneca_idmh = b.idmh
-                ) AS p
-            ) AS personagens ON TRUE
-            ORDER BY b.nome
-        """;
-
-        PreparedStatement statement = connection.prepareStatement(sql);
-        ResultSet result = statement.executeQuery();
-
+        List<BonecaOrm> todas = bonecaRepo.findAllByOrderByNomeAsc();
         List<Map<String, Object>> bonecas = new ArrayList<>();
 
-        while (result.next()) {
+        for (BonecaOrm b : todas) {
             Map<String, Object> boneca = new HashMap<>();
-            boneca.put("idmh", result.getInt("idmh"));
-            boneca.put("nome", result.getString("nome"));
+            boneca.put("idmh", b.getIdmh());
+            boneca.put("nome", b.getNome());
 
             Map<String, Object> colecao = new HashMap<>();
-            colecao.put("idmh", result.getInt("colecao_idmh"));
-            colecao.put("nome", result.getString("colecao_nome"));
-            colecao.put("ano", result.getInt("colecao_ano"));
-            colecao.put("geracao", result.getInt("colecao_geracao"));
+            if (b.getColecao() != null) {
+                colecao.put("idmh", b.getColecao().getIdmh());
+                colecao.put("nome", b.getColecao().getNome());
+                colecao.put("ano", b.getColecao().getAno());
+                colecao.put("geracao", b.getColecao().getGeracao());
+            }
             boneca.put("colecao", colecao);
 
-            Array idsArray = result.getArray("personagens_ids");
-            Array nomesArray = result.getArray("personagens_nomes");
-            if (idsArray != null && nomesArray != null) {
-                List<Map<String, Object>> personagens = new ArrayList<>();
-                Object[] ids = (Object[]) idsArray.getArray();
-                String[] nomes = (String[]) nomesArray.getArray();
-                for (int i = 0; i < ids.length; i++) {
-                    Map<String, Object> personagem = new HashMap<>();
-                    personagem.put("idmh", ((Number) ids[i]).intValue());
-                    personagem.put("nome", nomes[i]);
-                    personagens.add(personagem);
-                }
-                boneca.put("personagens", personagens);
-            } else {
-                boneca.put("personagens", List.of());
-            }
+            List personagensList = b.getPersonagens().stream()
+                    .sorted(Comparator.comparing(PersonagemOrm::getIdmh))
+                    .map(p -> {
+                        Map<String, Object> pMap = new HashMap<>();
+                        pMap.put("idmh", p.getIdmh());
+                        pMap.put("nome", p.getNome());
+                        return pMap;
+                    })
+                    .toList();
 
+            boneca.put("personagens", personagensList);
             bonecas.add(boneca);
         }
-
-        result.close();
-        statement.close();
-
         return bonecas;
     }
 
+    @Transactional(readOnly = true)
     public List<Map<String, Object>> getPersonagensDaBoneca(int bonecaIdmh) throws SQLException {
-        String sql = """
-            SELECT p.idmh, p.nome
-            FROM boneca_personagem bp
-            INNER JOIN personagem p ON p.idmh = bp.personagem_idmh
-            WHERE bp.boneca_idmh = ?
-            ORDER BY p.nome
-        """;
+        BonecaOrm b = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        if (b == null) return List.of();
 
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setInt(1, bonecaIdmh);
-        ResultSet result = statement.executeQuery();
-
-        List<Map<String, Object>> personagens = new ArrayList<>();
-
-        while (result.next()) {
-            Map<String, Object> personagem = new HashMap<>();
-            personagem.put("idmh", result.getInt("idmh"));
-            personagem.put("nome", result.getString("nome"));
-            personagens.add(personagem);
-        }
-
-        result.close();
-        statement.close();
-
-        return personagens;
+        return b.getPersonagens().stream()
+                .sorted(Comparator.comparing(PersonagemOrm::getNome))
+                .map(p -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("idmh", p.getIdmh());
+                    map.put("nome", p.getNome());
+                    return map;
+                })
+                .toList();
     }
 
+    @Transactional
     public void atualizar(int idmh, String nome, int colecaoIdmh) throws SQLException {
-        String sql = """
-            UPDATE boneca
-            SET nome = ?, colecao_idmh = ?
-            WHERE idmh = ?
-        """;
-
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, nome);
-        statement.setInt(2, colecaoIdmh);
-        statement.setInt(3, idmh);
-        statement.executeUpdate();
-        statement.close();
-    }
-
-    public void associarPersonagem(int bonecaIdmh, int personagemIdmh) throws SQLException {
-        String sql = """
-            INSERT INTO boneca_personagem (boneca_idmh, personagem_idmh)
-            VALUES (?, ?)
-        """;
-
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setInt(1, bonecaIdmh);
-        statement.setInt(2, personagemIdmh);
-        statement.executeUpdate();
-        statement.close();
-    }
-
-    public void removerAssociacoesPersonagens(int bonecaIdmh) throws SQLException {
-        String sql = """
-            DELETE FROM boneca_personagem
-            WHERE boneca_idmh = ?
-        """;
-
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setInt(1, bonecaIdmh);
-        statement.executeUpdate();
-        statement.close();
-    }
-
-    public void excluir(int idmh) throws SQLException {
-        connection.setAutoCommit(false);
-        try {
-            removerAssociacoesPersonagens(idmh);
-
-            String sqlAcessorioOferta = """
-                DELETE FROM acessorio_oferta
-                WHERE acessorio_idmh IN (
-                    SELECT a.idmh FROM acessorio a WHERE a.boneca_idmh = ?
-                )
-            """;
-            PreparedStatement acessorioOfertaStatement = connection.prepareStatement(sqlAcessorioOferta);
-            acessorioOfertaStatement.setInt(1, idmh);
-            acessorioOfertaStatement.executeUpdate();
-            acessorioOfertaStatement.close();
-
-            String sqlAcessorios = """
-                DELETE FROM acessorio
-                WHERE boneca_idmh = ?
-            """;
-            PreparedStatement acessoriosStatement = connection.prepareStatement(sqlAcessorios);
-            acessoriosStatement.setInt(1, idmh);
-            acessoriosStatement.executeUpdate();
-            acessoriosStatement.close();
-
-            String sqlBonecaOferta = """
-                DELETE FROM boneca_oferta
-                WHERE boneca_idmh = ?
-            """;
-            PreparedStatement bonecaOfertaStatement = connection.prepareStatement(sqlBonecaOferta);
-            bonecaOfertaStatement.setInt(1, idmh);
-            bonecaOfertaStatement.executeUpdate();
-            bonecaOfertaStatement.close();
-
-            String sqlBoneca = """
-                DELETE FROM boneca
-                WHERE idmh = ?
-            """;
-            PreparedStatement bonecaStatement = connection.prepareStatement(sqlBoneca);
-            bonecaStatement.setInt(1, idmh);
-            bonecaStatement.executeUpdate();
-            bonecaStatement.close();
-
-            connection.commit();
-        } catch (SQLException e) {
-            connection.rollback();
-            throw e;
-        } finally {
-            connection.setAutoCommit(true);
+        BonecaOrm b = bonecaRepo.findById(idmh).orElse(null);
+        ColecaoOrm c = colecaoRepo.findById(colecaoIdmh).orElse(null);
+        if (b != null && c != null) {
+            b.setNome(nome);
+            b.setColecao(c);
+            bonecaRepo.save(b);
         }
     }
 
-    public void atualizarValoresEstimados(
-            Map<Integer, Float> valores) throws SQLException {
+    @Transactional
+    public void associarPersonagem(int bonecaIdmh, int personagemIdmh) throws SQLException {
+        BonecaOrm b = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        PersonagemOrm p = personagemRepo.findById(personagemIdmh).orElse(null);
+        if (b != null && p != null) {
+            b.getPersonagens().add(p);
+            bonecaRepo.save(b);
+        }
+    }
 
-        String sql = """
-            UPDATE boneca
-            SET valor_estimado = ?
-            WHERE idmh = ?
-        """;
+    @Transactional
+    public void removerAssociacoesPersonagens(int bonecaIdmh) throws SQLException {
+        BonecaOrm b = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        if (b != null) {
+            b.getPersonagens().clear();
+            bonecaRepo.save(b);
+        }
+    }
 
-        try (PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+    @Transactional
+    public void excluir(int idmh) throws SQLException {
+        BonecaOrm b = bonecaRepo.findById(idmh).orElse(null);
+        if (b == null) return;
 
-            for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
-                statement.setFloat(1, entrada.getValue());
-                statement.setInt(2, entrada.getKey());
-                statement.addBatch();
+        b.getPersonagens().clear();
+
+        List<AcessorioOrm> acessorios = acessorioRepo.findByBoneca_Idmh(idmh);
+        for (AcessorioOrm a : acessorios) {
+            List<OfertaOrm> ofertasComAcessorio = ofertaRepo.findByAcessorios_Idmh(a.getIdmh());
+            for (OfertaOrm o : ofertasComAcessorio) {
+                o.getAcessorios().removeIf(ac -> ac.getIdmh().equals(a.getIdmh()));
+                ofertaRepo.save(o);
             }
+            acessorioRepo.delete(a);
+        }
 
-            statement.executeBatch();
+        List<OfertaOrm> ofertasWithBoneca = ofertaRepo.findByBonecas_Idmh(idmh);
+        for (OfertaOrm o : ofertasWithBoneca) {
+            o.getBonecas().removeIf(bo -> bo.getIdmh().equals(idmh));
+            ofertaRepo.save(o);
+        }
+
+        bonecaRepo.delete(b);
+    }
+
+    @Transactional
+    public void atualizarValoresEstimados(Map<Integer, Float> valores) throws SQLException {
+        for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
+            BonecaOrm b = bonecaRepo.findById(entrada.getKey()).orElse(null);
+            if (b != null) {
+                b.setValorEstimado(BigDecimal.valueOf(entrada.getValue()));
+                bonecaRepo.save(b);
+            }
         }
     }
 }

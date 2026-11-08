@@ -4,6 +4,7 @@ import collection.servidor.infrastructure.BD.DaoAcessorio;
 import collection.servidor.infrastructure.BD.DaoBoneca;
 import collection.servidor.infrastructure.BD.DaoOferta;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.net.URI;

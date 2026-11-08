@@ -1,5 +1,5 @@
 {
   "url": "jdbc:postgresql://localhost:5432/MonsterHigh",
-  "user": "postgres",
-  "password": "SenhaPostgres"
+  "user": "MonsterHigh",
+  "password": "SenhaMonsterHigh"
 }

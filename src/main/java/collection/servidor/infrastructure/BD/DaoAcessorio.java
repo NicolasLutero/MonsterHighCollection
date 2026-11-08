@@ -1,273 +1,144 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package collection.servidor.infrastructure.BD;
 
 import collection.servidor.domain.Acessorio;
-import collection.servidor.domain.Boneca;
+import collection.servidor.infrastructure.mappers.AcessorioMapper;
+import collection.servidor.infrastructure.orm.AcessorioOrm;
+import collection.servidor.infrastructure.orm.BonecaOrm;
+import collection.servidor.infrastructure.orm.OfertaOrm;
+import collection.servidor.infrastructure.repositories.AcessorioJpaRepository;
+import collection.servidor.infrastructure.repositories.BonecaJpaRepository;
+import collection.servidor.infrastructure.repositories.OfertaJpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.*;
 
-/**
- *
- * @author henri
- */
 @Repository
 public class DaoAcessorio {
-    
-    private final Connection connection;
-    private final DaoBoneca bonecaDAO;
-    
-    public DaoAcessorio(Connection connection) {
-        this.connection = connection;
-        this.bonecaDAO = new DaoBoneca(connection);
+
+    private final AcessorioJpaRepository acessorioRepo;
+    private final BonecaJpaRepository bonecaRepo;
+    private final OfertaJpaRepository ofertaRepo;
+    private final AcessorioMapper mapper;
+
+    public DaoAcessorio(
+            AcessorioJpaRepository acessorioRepo,
+            BonecaJpaRepository bonecaRepo,
+            OfertaJpaRepository ofertaRepo,
+            AcessorioMapper mapper) {
+        this.acessorioRepo = acessorioRepo;
+        this.bonecaRepo = bonecaRepo;
+        this.ofertaRepo = ofertaRepo;
+        this.mapper = mapper;
     }
-    
+
+    @Transactional
     public Acessorio create(String nome, int bonecaIdmh, double valorEstimado) throws SQLException {
-        String sql = """
-            INSERT INTO acessorio (nome, boneca_idmh, valor_estimado)
-            VALUES (?, ?, ?)
-            RETURNING idmh
-        """;
-        
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, nome);
-        statement.setInt(2, bonecaIdmh);
-        statement.setDouble(3, valorEstimado);
-
-        ResultSet result = statement.executeQuery();
-        result.next();
-        int idmh = result.getInt("idmh");
-
-        result.close();
-        statement.close();
-        
-        Boneca boneca = bonecaDAO.getByIdmh(bonecaIdmh);
-        
-        return new Acessorio(idmh, nome, boneca, valorEstimado);
+        BonecaOrm boneca = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        AcessorioOrm orm = new AcessorioOrm(null, nome, boneca, BigDecimal.valueOf(valorEstimado));
+        return mapper.toDomain(acessorioRepo.save(orm));
     }
 
+    @Transactional
     public Acessorio create(String nome, int bonecaIdmh) throws SQLException {
-        String sql = """
-            INSERT INTO acessorio (nome, boneca_idmh)
-            VALUES (?, ?)
-            RETURNING idmh
-        """;
-
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, nome);
-            statement.setInt(2, bonecaIdmh);
-
-            try (ResultSet result = statement.executeQuery()) {
-                result.next();
-                return new Acessorio(
-                        result.getInt("idmh"),
-                        nome,
-                        bonecaDAO.getByIdmh(bonecaIdmh),
-                        0.0
-                );
-            }
-        }
+        BonecaOrm boneca = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        AcessorioOrm orm = new AcessorioOrm(null, nome, boneca, null);
+        return mapper.toDomain(acessorioRepo.save(orm));
     }
 
+    @Transactional
     public void atualizar(int idmh, String nome, int bonecaIdmh, double valorEstimado) throws SQLException {
-        String sql = """
-            UPDATE acessorio
-            SET nome = ?, boneca_idmh = ?, valor_estimado = ?
-            WHERE idmh = ?
-        """;
-
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, nome);
-        statement.setInt(2, bonecaIdmh);
-        statement.setDouble(3, valorEstimado);
-        statement.setInt(4, idmh);
-        statement.executeUpdate();
-        statement.close();
+        AcessorioOrm orm = acessorioRepo.findById(idmh).orElse(null);
+        BonecaOrm boneca = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        if (orm != null && boneca != null) {
+            orm.setNome(nome);
+            orm.setBoneca(boneca);
+            orm.setValorEstimado(BigDecimal.valueOf(valorEstimado));
+            acessorioRepo.save(orm);
+        }
     }
 
+    @Transactional
     public void atualizar(int idmh, String nome, int bonecaIdmh) throws SQLException {
-        String sql = """
-            UPDATE acessorio
-            SET nome = ?, boneca_idmh = ?
-            WHERE idmh = ?
-        """;
-
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, nome);
-            statement.setInt(2, bonecaIdmh);
-            statement.setInt(3, idmh);
-            statement.executeUpdate();
+        AcessorioOrm orm = acessorioRepo.findById(idmh).orElse(null);
+        BonecaOrm boneca = bonecaRepo.findById(bonecaIdmh).orElse(null);
+        if (orm != null && boneca != null) {
+            orm.setNome(nome);
+            orm.setBoneca(boneca);
+            acessorioRepo.save(orm);
         }
     }
 
+    @Transactional
     public void excluir(int idmh) throws SQLException {
-        String sqlOfertas = "DELETE FROM acessorio_oferta WHERE acessorio_idmh = ?";
-        PreparedStatement ofertasStatement = connection.prepareStatement(sqlOfertas);
-        ofertasStatement.setInt(1, idmh);
-        ofertasStatement.executeUpdate();
-        ofertasStatement.close();
-
-        String sql = "DELETE FROM acessorio WHERE idmh = ?";
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setInt(1, idmh);
-        statement.executeUpdate();
-        statement.close();
+        List<OfertaOrm> ofertas = ofertaRepo.findByAcessorios_Idmh(idmh);
+        for (OfertaOrm o : ofertas) {
+            o.getAcessorios().removeIf(a -> a.getIdmh().equals(idmh));
+            ofertaRepo.save(o);
+        }
+        acessorioRepo.deleteById(idmh);
     }
-    
+
     public Acessorio getByIdmh(int idmh) throws SQLException {
-
-        String sql = """
-            SELECT idmh, nome, boneca_idmh, valor_estimado
-            FROM acessorio
-            WHERE idmh = ?
-        """;
-
-        PreparedStatement statement =
-                connection.prepareStatement(sql);
-
-        statement.setInt(1, idmh);
-
-        ResultSet result = statement.executeQuery();
-
-        if (!result.next()) {
-            result.close();
-            statement.close();
-            return null;
-        }
-        
-        Boneca boneca = bonecaDAO.getByIdmh(result.getInt("boneca_idmh"));
-
-        Acessorio acessorio = new Acessorio(
-                result.getInt("idmh"),
-                result.getString("nome"),
-                boneca,
-                result.getDouble("valor_estimado")
-        );
-
-        result.close();
-        statement.close();
-
-        return acessorio;
+        return acessorioRepo.findById(idmh).map(mapper::toDomain).orElse(null);
     }
-    
+
     public List<Acessorio> getAll() throws SQLException {
-        
-        String sql = """
-            SELECT idmh, nome, boneca_idmh, valor_estimado
-            FROM acessorio
-            ORDER BY nome
-        """;
-        
-        Statement statement = connection.createStatement();
-        ResultSet result = statement.executeQuery(sql);
-        
-        List<Acessorio> acessorios = new ArrayList<>();
-        
-        while (result.next()) {
-            Boneca boneca = bonecaDAO.getByIdmh(result.getInt("boneca_idmh"));
-            acessorios.add(new Acessorio(
-                    result.getInt("idmh"),
-                    result.getString("nome"),
-                    boneca,
-                    result.getDouble("valor_estimado")
-            ));
-        }
-        
-        result.close();
-        statement.close();
-        
-        return acessorios;
+        return acessorioRepo.findAllByOrderByNomeAsc().stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 
-    public List<Map<String, Object>> getAllDetalhado() throws SQLException {
-        String sql = """
-            SELECT a.idmh,
-                   a.nome,
-                   a.valor_estimado,
-                   b.idmh AS boneca_idmh,
-                   b.nome AS boneca_nome
-            FROM acessorio a
-            LEFT JOIN boneca b ON b.idmh = a.boneca_idmh
-            ORDER BY a.nome
-        """;
+    @Transactional(readOnly = true)
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public List getAllDetalhado() throws SQLException {
+        List<AcessorioOrm> todos = acessorioRepo.findAllByOrderByNomeAsc();
+        List acessorios = new ArrayList();
 
-        PreparedStatement statement = connection.prepareStatement(sql);
-        ResultSet result = statement.executeQuery();
-
-        List<Map<String, Object>> acessorios = new ArrayList<>();
-        while (result.next()) {
+        for (AcessorioOrm a : todos) {
             Map<String, Object> acessorio = new HashMap<>();
-            acessorio.put("idmh", result.getInt("idmh"));
-            acessorio.put("nome", result.getString("nome"));
-            acessorio.put("valor_estimado", result.getDouble("valor_estimado"));
+            acessorio.put("idmh", a.getIdmh());
+            acessorio.put("nome", a.getNome());
+            acessorio.put("valor_estimado", a.getValorEstimado() != null ? a.getValorEstimado().doubleValue() : 0.0);
 
             Map<String, Object> boneca = new HashMap<>();
-            boneca.put("idmh", result.getInt("boneca_idmh"));
-            boneca.put("nome", result.getString("boneca_nome"));
-            acessorio.put("boneca", boneca);
-
-            acessorios.add(acessorio);
-        }
-
-        result.close();
-        statement.close();
-        return acessorios;
-    }
-
-    public List<Map<String, Object>> getByBonecaNome(String nomeBoneca) throws SQLException {
-
-        String sql = """
-            SELECT a.*
-            FROM acessorio AS a
-            	INNER JOIN boneca AS b ON b.idmh = a.boneca_idmh
-            WHERE b.nome = ?;
-        """;
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, nomeBoneca);
-
-        ResultSet result = statement.executeQuery();
-        List<Map<String, Object>> acessorios = new ArrayList<>();
-        while (result.next()) {
-            Map<String, Object> acessorio = new HashMap<>();
-            acessorio.put("idmh", result.getInt("idmh"));
-            acessorio.put("nome", result.getString("nome"));
-            acessorio.put("boneca_idmh", result.getInt("boneca_idmh"));
-            acessorio.put("valor_estimado", result.getDouble("valor_estimado"));
-            acessorios.add(acessorio);
-        }
-
-        result.close();
-        statement.close();
-
-        return acessorios;
-    }
-
-    public void atualizarValoresEstimados(
-            Map<Integer, Float> valores) throws SQLException {
-
-        String sql = """
-            UPDATE acessorio
-            SET valor_estimado = ?
-            WHERE idmh = ?
-        """;
-
-        try (PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
-
-            for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
-                statement.setFloat(1, entrada.getValue());
-                statement.setInt(2, entrada.getKey());
-                statement.addBatch();
+            if (a.getBoneca() != null) {
+                boneca.put("idmh", a.getBoneca().getIdmh());
+                boneca.put("nome", a.getBoneca().getNome());
             }
+            acessorio.put("boneca", boneca);
+            acessorios.add(acessorio);
+        }
+        return acessorios;
+    }
 
-            statement.executeBatch();
+    @Transactional(readOnly = true)
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public List getByBonecaNome(String nomeBoneca) throws SQLException {
+        List<AcessorioOrm> lista = acessorioRepo.findByBoneca_Nome(nomeBoneca);
+        List acessorios = new ArrayList();
+
+        for (AcessorioOrm a : lista) {
+            Map<String, Object> acessorio = new HashMap<>();
+            acessorio.put("idmh", a.getIdmh());
+            acessorio.put("nome", a.getNome());
+            acessorio.put("boneca_idmh", a.getBoneca().getIdmh());
+            acessorio.put("valor_estimado", a.getValorEstimado() != null ? a.getValorEstimado().doubleValue() : 0.0);
+            acessorios.add(acessorio);
+        }
+        return acessorios;
+    }
+
+    @Transactional
+    public void atualizarValoresEstimados(Map<Integer, Float> valores) throws SQLException {
+        for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
+            AcessorioOrm a = acessorioRepo.findById(entrada.getKey()).orElse(null);
+            if (a != null) {
+                a.setValorEstimado(BigDecimal.valueOf(entrada.getValue()));
+                acessorioRepo.save(a);
+            }
         }
     }
 }
