@@ -24,6 +24,9 @@ public class BonecaOrm {
     @Column(name = "valor_estimado", precision = 10, scale = 2)
     private BigDecimal valorEstimado;
 
+    @Column(name = "variacao_7_dias", precision = 12, scale = 2)
+    private BigDecimal variacao7Dias;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "boneca_personagem",
@@ -50,6 +53,8 @@ public class BonecaOrm {
     public void setColecao(ColecaoOrm colecao) { this.colecao = colecao; }
     public BigDecimal getValorEstimado() { return valorEstimado; }
     public void setValorEstimado(BigDecimal valorEstimado) { this.valorEstimado = valorEstimado; }
+    public BigDecimal getVariacao7Dias() { return variacao7Dias; }
+    public void setVariacao7Dias(BigDecimal variacao7Dias) { this.variacao7Dias = variacao7Dias; }
     public Set<PersonagemOrm> getPersonagens() { return personagens; }
     public void setPersonagens(Set<PersonagemOrm> personagens) { this.personagens = personagens; }
 }

@@ -66,6 +66,11 @@
                         <input id="offer-value-predicted" name="valorPrevisto" type="number" step="0.01" value="0.00" readonly>
                     </div>
 
+                    <div class="form-field">
+                        <label for="offer-variation">Variação estimada (7 dias)</label>
+                        <input id="offer-variation" type="text" value="R$ 0,00" readonly>
+                    </div>
+
                     <div class="form-field full-width">
                         <label for="offer-date">Data</label>
                         <input id="offer-date" name="data" type="date" required>
@@ -76,22 +81,26 @@
                     <div class="relation-header">
                         <div>
                             <h3>Bonecas</h3>
-                            <p>Selecione as bonecas relacionadas.</p>
+                            <p>Adicione cada unidade e informe sua conservação (0 a 1).</p>
                         </div>
                     </div>
                     <input id="offer-bonecas-search" class="search-input selection-search" type="search" placeholder="Buscar bonecas..." autocomplete="off">
                     <div id="offer-bonecas" class="checkbox-list"></div>
+                    <h4>Unidades na oferta</h4>
+                    <div id="offer-bonecas-selecionadas" class="selected-items-list"></div>
                 </div>
 
                 <div class="relation-section">
                     <div class="relation-header">
                         <div>
                             <h3>Acessórios</h3>
-                            <p>Selecione os acessórios relacionados.</p>
+                            <p>Adicione cada unidade e informe sua conservação (0 a 1).</p>
                         </div>
                     </div>
                     <input id="offer-acessorios-search" class="search-input selection-search" type="search" placeholder="Buscar acessórios..." autocomplete="off">
                     <div id="offer-acessorios" class="checkbox-list"></div>
+                    <h4>Unidades na oferta</h4>
+                    <div id="offer-acessorios-selecionados" class="selected-items-list"></div>
                 </div>
 
                 <div id="form-message" class="form-message" role="status"></div>
@@ -135,7 +144,7 @@
 
         <p class="analysis-explanation">
             O valor ofertado de cada item é distribuído proporcionalmente ao seu valor estimado.
-            A análise considera os itens e estimativas cadastrados, mas não ajusta por conservação.
+            A estimativa de cada unidade considera sua conservação como proporção do valor original.
         </p>
 
         <div class="analysis-table-container">
@@ -143,7 +152,10 @@
                 <thead>
                 <tr>
                     <th scope="col">Item</th>
-                    <th scope="col">Valor estimado</th>
+                    <th scope="col">Conservação</th>
+                    <th scope="col">Intacto</th>
+                    <th scope="col">Estimado</th>
+                    <th scope="col">Desgaste</th>
                     <th scope="col">Parcela do valor ofertado</th>
                 </tr>
                 </thead>
@@ -154,6 +166,6 @@
     </div>
 </section>
 
-<script th:src="@{/js/crud/oferta.js(v=3)}" defer></script>
+<script th:src="@{/js/crud/oferta.js(v=6)}" defer></script>
 </body>
 </html>

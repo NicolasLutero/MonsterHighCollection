@@ -15,7 +15,8 @@ public class OfertaMapper {
                 orm.getIdmh(),
                 valor,
                 valorPrevisto,
-                orm.getData().toLocalDate()
+                orm.getData().toLocalDate(),
+                orm.getVariacao7Dias() != null ? orm.getVariacao7Dias().doubleValue() : null
         );
     }
 

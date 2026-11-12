@@ -9,6 +9,6 @@ import java.util.List;
 public interface OfertaJpaRepository extends JpaRepository<OfertaOrm, Integer> {
     List<OfertaOrm> findAllByOrderByDataDescIdmhDesc();
     List<OfertaOrm> findAllByOrderByDataAscIdmhAsc();
-    List<OfertaOrm> findByAcessorios_Idmh(Integer acessorioIdmh);
-    List<OfertaOrm> findByBonecas_Idmh(Integer bonecaIdmh);
+    List<OfertaOrm> findByAcessorios_Acessorio_Idmh(Integer acessorioIdmh);
+    List<OfertaOrm> findByBonecas_Boneca_Idmh(Integer bonecaIdmh);
 }

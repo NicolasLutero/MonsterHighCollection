@@ -7,12 +7,12 @@ import collection.servidor.infrastructure.BD.DaoAcessorio;
 import collection.servidor.infrastructure.BD.DaoBoneca;
 import collection.servidor.infrastructure.BD.DaoOferta;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.math.BigDecimal;
@@ -46,6 +46,7 @@ public class OfertaCrudService {
                 .toList();
     }
 
+    @Transactional
     public Map<String, Object> salvar(OfertaCrudForm form) throws SQLException {
         if (form.valor() == null || form.valor() < 0) {
             throw new IllegalArgumentException("Valor da oferta é obrigatório.");
@@ -55,8 +56,8 @@ public class OfertaCrudService {
             throw new IllegalArgumentException("Data da oferta é obrigatória.");
         }
 
-        LinkedHashSet<Integer> bonecasSelecionadas = validarIds(form.bonecas(), "boneca");
-        LinkedHashSet<Integer> acessoriosSelecionados = validarIds(form.acessorios(), "acessório");
+        List<ItemSelecionado> bonecasSelecionadas = validarItens(form.bonecas(), "boneca");
+        List<ItemSelecionado> acessoriosSelecionados = validarItens(form.acessorios(), "acessório");
         BigDecimal valorPrevisto = calcularValorPrevisto(bonecasSelecionadas, acessoriosSelecionados);
 
         Oferta oferta;
@@ -70,12 +71,14 @@ public class OfertaCrudService {
             oferta = daoOferta.create(form.valor(), form.data(), valorPrevisto.doubleValue());
         }
 
-        for (Integer bonecaId : bonecasSelecionadas) {
-            daoOferta.relacionarBoneca(oferta.getIdmh(), bonecaId);
+        for (ItemSelecionado boneca : bonecasSelecionadas) {
+            daoOferta.relacionarBoneca(
+                    oferta.getIdmh(), boneca.idmh(), BigDecimal.valueOf(boneca.conservacao()));
         }
 
-        for (Integer acessorioId : acessoriosSelecionados) {
-            daoOferta.relacionarAcessorio(oferta.getIdmh(), acessorioId);
+        for (ItemSelecionado acessorio : acessoriosSelecionados) {
+            daoOferta.relacionarAcessorio(
+                    oferta.getIdmh(), acessorio.idmh(), BigDecimal.valueOf(acessorio.conservacao()));
         }
 
         return converterParaMapa(oferta);
@@ -92,17 +95,8 @@ public class OfertaCrudService {
         mapa.put("valor_previsto", oferta.getValorPrevisto());
         mapa.put("data", oferta.getData() != null ? oferta.getData().toString() : null);
 
-        List<Integer> bonecas = new ArrayList<>();
-        for (Boneca boneca : daoOferta.bonecasNaOferta(oferta.getIdmh())) {
-            bonecas.add(boneca.getIdmh());
-        }
-        mapa.put("bonecas", bonecas);
-
-        List<Integer> acessorios = new ArrayList<>();
-        for (Acessorio acessorio : daoOferta.acessoriosNaOferta(oferta.getIdmh())) {
-            acessorios.add(acessorio.getIdmh());
-        }
-        mapa.put("acessorios", acessorios);
+        mapa.put("bonecas", daoOferta.bonecasComConservacaoNaOferta(oferta.getIdmh()));
+        mapa.put("acessorios", daoOferta.acessoriosComConservacaoNaOferta(oferta.getIdmh()));
 
         return mapa;
     }
@@ -112,6 +106,7 @@ public class OfertaCrudService {
         mapa.put("idmh", boneca.getIdmh());
         mapa.put("nome", boneca.getNome());
         mapa.put("valor_estimado", boneca.getValorEstimado());
+        mapa.put("variacao_7_dias", boneca.getVariacao7Dias());
         return mapa;
     }
 
@@ -120,47 +115,64 @@ public class OfertaCrudService {
         mapa.put("idmh", acessorio.getIdmh());
         mapa.put("nome", acessorio.getNome());
         mapa.put("valor_estimado", acessorio.getValorEstimado());
+        mapa.put("variacao_7_dias", acessorio.getVariacao7Dias());
         return mapa;
     }
 
-    private LinkedHashSet<Integer> validarIds(List<Integer> ids, String tipo) {
-        LinkedHashSet<Integer> unicos = new LinkedHashSet<>();
-        if (ids == null) {
-            return unicos;
+    private List<ItemSelecionado> validarItens(List<ItemOfertaForm> itens, String tipo) {
+        List<ItemSelecionado> selecionados = new ArrayList<>();
+        if (itens == null) {
+            return selecionados;
         }
 
-        for (Integer id : ids) {
-            if (id == null || id <= 0) {
+        for (ItemOfertaForm item : itens) {
+            if (item == null || item.idmh() == null || item.idmh() <= 0) {
                 throw new IllegalArgumentException("Identificador de " + tipo + " inválido.");
             }
-            unicos.add(id);
+            if (item.conservacao() == null || !Double.isFinite(item.conservacao())
+                    || item.conservacao() < 0 || item.conservacao() > 1) {
+                throw new IllegalArgumentException("A conservação de cada " + tipo + " deve estar entre 0 e 1.");
+            }
+            selecionados.add(new ItemSelecionado(item.idmh(), item.conservacao()));
         }
-        return unicos;
+        return selecionados;
     }
 
     private BigDecimal calcularValorPrevisto(
-            LinkedHashSet<Integer> bonecaIds,
-            LinkedHashSet<Integer> acessorioIds) throws SQLException {
+            List<ItemSelecionado> bonecas,
+            List<ItemSelecionado> acessorios) throws SQLException {
         BigDecimal total = BigDecimal.ZERO;
 
-        for (Integer id : bonecaIds) {
-            Boneca boneca = daoBoneca.getByIdmh(id);
+        for (ItemSelecionado item : bonecas) {
+            Boneca boneca = daoBoneca.getByIdmh(item.idmh());
             if (boneca == null) {
                 throw new IllegalArgumentException("Uma das bonecas selecionadas não foi encontrada.");
             }
-            total = total.add(BigDecimal.valueOf(boneca.getValorEstimado()));
+            total = total.add(BigDecimal.valueOf(boneca.getValorEstimado())
+                    .multiply(BigDecimal.valueOf(item.conservacao())));
         }
 
-        for (Integer id : acessorioIds) {
-            Acessorio acessorio = daoAcessorio.getByIdmh(id);
+        for (ItemSelecionado item : acessorios) {
+            Acessorio acessorio = daoAcessorio.getByIdmh(item.idmh());
             if (acessorio == null) {
                 throw new IllegalArgumentException("Um dos acessórios selecionados não foi encontrado.");
             }
-            total = total.add(BigDecimal.valueOf(acessorio.getValorEstimado()));
+            total = total.add(BigDecimal.valueOf(acessorio.getValorEstimado())
+                    .multiply(BigDecimal.valueOf(item.conservacao())));
         }
 
         return total;
     }
 
-    public record OfertaCrudForm(Integer idmh, Double valor, Double valorPrevisto, LocalDate data, List<Integer> bonecas, List<Integer> acessorios) {}
+    public record OfertaCrudForm(
+            Integer idmh,
+            Double valor,
+            Double valorPrevisto,
+            LocalDate data,
+            List<ItemOfertaForm> bonecas,
+            List<ItemOfertaForm> acessorios) {}
+
+    public record ItemOfertaForm(Integer idmh, Double conservacao) {}
+
+    private record ItemSelecionado(Integer idmh, double conservacao) {}
 }

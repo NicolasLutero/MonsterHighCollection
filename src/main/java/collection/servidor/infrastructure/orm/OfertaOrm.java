@@ -21,26 +21,17 @@ public class OfertaOrm {
     @Column(name = "valor_previsto", precision = 12, scale = 2)
     private BigDecimal valorPrevisto;
 
+    @Column(name = "variacao_7_dias", precision = 12, scale = 2)
+    private BigDecimal variacao7Dias;
+
     @Column(name = "data", nullable = false)
     private LocalDateTime data;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "boneca_oferta",
-            schema = "public",
-            joinColumns = @JoinColumn(name = "oferta_idmh"),
-            inverseJoinColumns = @JoinColumn(name = "boneca_idmh")
-    )
-    private Set<BonecaOrm> bonecas = new HashSet<>();
+    @OneToMany(mappedBy = "oferta", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<BonecaOfertaOrm> bonecas = new HashSet<>();
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "acessorio_oferta",
-            schema = "public",
-            joinColumns = @JoinColumn(name = "oferta_idmh"),
-            inverseJoinColumns = @JoinColumn(name = "acessorio_idmh")
-    )
-    private Set<AcessorioOrm> acessorios = new HashSet<>();
+    @OneToMany(mappedBy = "oferta", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<AcessorioOfertaOrm> acessorios = new HashSet<>();
 
     public OfertaOrm() {}
 
@@ -57,10 +48,12 @@ public class OfertaOrm {
     public void setValor(BigDecimal valor) { this.valor = valor; }
     public BigDecimal getValorPrevisto() { return valorPrevisto; }
     public void setValorPrevisto(BigDecimal valorPrevisto) { this.valorPrevisto = valorPrevisto; }
+    public BigDecimal getVariacao7Dias() { return variacao7Dias; }
+    public void setVariacao7Dias(BigDecimal variacao7Dias) { this.variacao7Dias = variacao7Dias; }
     public LocalDateTime getData() { return data; }
     public void setData(LocalDateTime data) { this.data = data; }
-    public Set<BonecaOrm> getBonecas() { return bonecas; }
-    public void setBonecas(Set<BonecaOrm> bonecas) { this.bonecas = bonecas; }
-    public Set<AcessorioOrm> getAcessorios() { return acessorios; }
-    public void setAcessorios(Set<AcessorioOrm> acessorios) { this.acessorios = acessorios; }
+    public Set<BonecaOfertaOrm> getBonecas() { return bonecas; }
+    public void setBonecas(Set<BonecaOfertaOrm> bonecas) { this.bonecas = bonecas; }
+    public Set<AcessorioOfertaOrm> getAcessorios() { return acessorios; }
+    public void setAcessorios(Set<AcessorioOfertaOrm> acessorios) { this.acessorios = acessorios; }
 }

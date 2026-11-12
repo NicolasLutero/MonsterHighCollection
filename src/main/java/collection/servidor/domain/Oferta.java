@@ -15,12 +15,18 @@ public class Oferta {
     private double valor;
     private double valorPrevisto;
     private LocalDate data;
+    private Double variacao7Dias;
     
     public Oferta(int idmh, double valor, double valorPrevisto, LocalDate data) {
+        this(idmh, valor, valorPrevisto, data, null);
+    }
+
+    public Oferta(int idmh, double valor, double valorPrevisto, LocalDate data, Double variacao7Dias) {
         this.idmh = idmh;
         this.valor = valor;
         this.valorPrevisto = valorPrevisto;
         this.data = data;
+        this.variacao7Dias = variacao7Dias;
     }
     
     public int getIdmh() {
@@ -37,5 +43,9 @@ public class Oferta {
     
     public LocalDate getData() {
         return data;
+    }
+
+    public Double getVariacao7Dias() {
+        return variacao7Dias;
     }
 }

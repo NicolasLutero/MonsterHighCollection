@@ -12,6 +12,7 @@ const elements = {
     id: document.getElementById("offer-id"),
     valor: document.getElementById("offer-value"),
     valorPrevisto: document.getElementById("offer-value-predicted"),
+    variacao: document.getElementById("offer-variation"),
     data: document.getElementById("offer-date"),
     search: document.getElementById("offer-search"),
     list: document.getElementById("offers-list"),
@@ -24,6 +25,8 @@ const elements = {
     deleteButton: document.getElementById("delete-button"),
     bonecasList: document.getElementById("offer-bonecas"),
     acessoriosList: document.getElementById("offer-acessorios"),
+    bonecasSelecionadasList: document.getElementById("offer-bonecas-selecionadas"),
+    acessoriosSelecionadosList: document.getElementById("offer-acessorios-selecionados"),
     bonecasSearch: document.getElementById("offer-bonecas-search"),
     acessoriosSearch: document.getElementById("offer-acessorios-search"),
     analyzeButton: document.getElementById("analyze-offer-button"),
@@ -54,8 +57,8 @@ function prepararEventos() {
     elements.cancelButton.addEventListener("click", novaOferta);
     elements.deleteButton.addEventListener("click", excluirOfertaAtual);
     elements.search.addEventListener("input", () => renderizarOfertas(elements.search.value));
-    elements.bonecasSearch.addEventListener("input", () => renderizarCheckboxesBonecas(elements.bonecasSearch.value));
-    elements.acessoriosSearch.addEventListener("input", () => renderizarCheckboxesAcessorios(elements.acessoriosSearch.value));
+    elements.bonecasSearch.addEventListener("input", () => renderizarItensDisponiveis("boneca", elements.bonecasSearch.value));
+    elements.acessoriosSearch.addEventListener("input", () => renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value));
     elements.analyzeButton.addEventListener("click", analisarOfertaSelecionada);
     elements.closeAnalysisButton.addEventListener("click", fecharPainelAnalise);
 }
@@ -65,7 +68,8 @@ async function carregarBonecas() {
         const resposta = await fetch("/crud/oferta/api/bonecas");
         if (!resposta.ok) throw new Error("Erro ao carregar bonecas.");
         state.bonecas = await resposta.json();
-        renderizarCheckboxesBonecas(elements.bonecasSearch.value);
+        renderizarItensDisponiveis("boneca", elements.bonecasSearch.value);
+        renderizarInstancias("boneca");
         atualizarValorPrevisto();
     } catch (erro) {
         console.error(erro);
@@ -79,7 +83,8 @@ async function carregarAcessorios() {
         const resposta = await fetch("/crud/oferta/api/acessorios");
         if (!resposta.ok) throw new Error("Erro ao carregar acessórios.");
         state.acessorios = await resposta.json();
-        renderizarCheckboxesAcessorios(elements.acessoriosSearch.value);
+        renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value);
+        renderizarInstancias("acessorio");
         atualizarValorPrevisto();
     } catch (erro) {
         console.error(erro);
@@ -88,78 +93,135 @@ async function carregarAcessorios() {
     }
 }
 
-function renderizarCheckboxesBonecas(filtro = "") {
-    elements.bonecasList.innerHTML = "";
+function renderizarItensDisponiveis(tipo, filtro = "") {
+    const catalogo = tipo === "boneca" ? state.bonecas : state.acessorios;
+    const lista = tipo === "boneca" ? elements.bonecasList : elements.acessoriosList;
+    lista.replaceChildren();
     const termo = filtro.trim().toLowerCase();
-    const filtradas = state.bonecas.filter((boneca) => (boneca.nome || "").toLowerCase().includes(termo));
-    filtradas.forEach((boneca) => {
-        const item = document.createElement("label");
+    const filtrados = catalogo.filter((item) => (item.nome || "").toLowerCase().includes(termo));
+    filtrados.forEach((itemCatalogo) => {
+        const item = document.createElement("div");
         item.className = "checkbox-item";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.value = boneca.idmh;
-        checkbox.checked = state.bonecasSelecionadas.includes(Number(boneca.idmh));
-        checkbox.addEventListener("change", () => atualizarSelecao("boneca", Number(boneca.idmh), checkbox.checked));
         const nome = document.createElement("span");
-        nome.textContent = boneca.nome;
+        nome.textContent = itemCatalogo.nome;
         const valor = document.createElement("span");
         valor.className = "checkbox-item-value";
-        valor.textContent = formatarMoeda(boneca.valor_estimado);
-        item.append(checkbox, nome, valor);
-        elements.bonecasList.appendChild(item);
-    });
-
-    if (filtradas.length === 0) {
-        elements.bonecasList.innerHTML = '<div class="empty-list">Nenhuma boneca encontrada.</div>';
-    }
-}
-
-function renderizarCheckboxesAcessorios(filtro = "") {
-    elements.acessoriosList.innerHTML = "";
-    const termo = filtro.trim().toLowerCase();
-    const filtrados = state.acessorios.filter((acessorio) => (acessorio.nome || "").toLowerCase().includes(termo));
-    filtrados.forEach((acessorio) => {
-        const item = document.createElement("label");
-        item.className = "checkbox-item";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.value = acessorio.idmh;
-        checkbox.checked = state.acessoriosSelecionados.includes(Number(acessorio.idmh));
-        checkbox.addEventListener("change", () => atualizarSelecao("acessorio", Number(acessorio.idmh), checkbox.checked));
-        const nome = document.createElement("span");
-        nome.textContent = acessorio.nome;
-        const valor = document.createElement("span");
-        valor.className = "checkbox-item-value";
-        valor.textContent = formatarMoeda(acessorio.valor_estimado);
-        item.append(checkbox, nome, valor);
-        elements.acessoriosList.appendChild(item);
+        valor.textContent = formatarMoeda(itemCatalogo.valor_estimado);
+        const adicionar = document.createElement("button");
+        adicionar.type = "button";
+        adicionar.className = "add-item-button";
+        adicionar.textContent = "Adicionar";
+        adicionar.setAttribute("aria-label", `Adicionar ${itemCatalogo.nome} à oferta`);
+        adicionar.addEventListener("click", () => adicionarInstancia(tipo, Number(itemCatalogo.idmh)));
+        item.append(nome, valor, adicionar);
+        lista.appendChild(item);
     });
 
     if (filtrados.length === 0) {
-        elements.acessoriosList.innerHTML = '<div class="empty-list">Nenhum acessório encontrado.</div>';
+        lista.innerHTML = `<div class="empty-list">${tipo === "boneca" ? "Nenhuma boneca encontrada." : "Nenhum acessório encontrado."}</div>`;
     }
 }
 
-function atualizarSelecao(tipo, idmh, selecionado) {
+function adicionarInstancia(tipo, idmh) {
     const selecao = tipo === "boneca" ? state.bonecasSelecionadas : state.acessoriosSelecionados;
-    if (selecionado && !selecao.includes(idmh)) {
-        selecao.push(idmh);
-    } else if (!selecionado) {
-        const index = selecao.indexOf(idmh);
-        if (index >= 0) selecao.splice(index, 1);
-    }
+    selecao.push({ idmh, conservacao: 1 });
+    renderizarInstancias(tipo);
     atualizarValorPrevisto();
 }
 
+function renderizarInstancias(tipo) {
+    const selecao = tipo === "boneca" ? state.bonecasSelecionadas : state.acessoriosSelecionados;
+    const catalogo = tipo === "boneca" ? state.bonecas : state.acessorios;
+    const lista = tipo === "boneca" ? elements.bonecasSelecionadasList : elements.acessoriosSelecionadosList;
+    lista.replaceChildren();
+
+    selecao.forEach((instancia, index) => {
+        const itemCatalogo = catalogo.find((item) => Number(item.idmh) === Number(instancia.idmh));
+        if (!itemCatalogo) return;
+
+        const item = document.createElement("div");
+        item.className = "selected-item";
+        const nome = document.createElement("span");
+        nome.className = "selected-item-name";
+        nome.textContent = itemCatalogo.nome;
+
+        const label = document.createElement("label");
+        label.className = "conservation-field";
+        label.textContent = " Conservação (0 a 1)";
+        const conservacao = document.createElement("input");
+        conservacao.type = "number";
+        conservacao.min = "0";
+        conservacao.max = "1";
+        conservacao.step = "any";
+        conservacao.required = true;
+        conservacao.value = String(instancia.conservacao ?? 1);
+        conservacao.setAttribute("aria-label", `Conservação de ${itemCatalogo.nome}`);
+        conservacao.addEventListener("input", () => {
+            instancia.conservacao = conservacao.value === "" ? null : Number(conservacao.value);
+            atualizarValorPrevisto();
+        });
+        label.appendChild(conservacao);
+
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.className = "remove-item-button";
+        remover.textContent = "Remover";
+        remover.setAttribute("aria-label", `Remover ${itemCatalogo.nome} da oferta`);
+        remover.addEventListener("click", () => {
+            selecao.splice(index, 1);
+            renderizarInstancias(tipo);
+            atualizarValorPrevisto();
+        });
+
+        item.append(nome, label, remover);
+        lista.appendChild(item);
+    });
+
+    if (selecao.length === 0) {
+        lista.innerHTML = '<div class="empty-list">Nenhuma unidade adicionada.</div>';
+    }
+}
+
 function atualizarValorPrevisto() {
-    const valorBonecas = state.bonecas
-        .filter((boneca) => state.bonecasSelecionadas.includes(Number(boneca.idmh)))
-        .reduce((total, boneca) => total + Number(boneca.valor_estimado || 0), 0);
-    const valorAcessorios = state.acessorios
-        .filter((acessorio) => state.acessoriosSelecionados.includes(Number(acessorio.idmh)))
-        .reduce((total, acessorio) => total + Number(acessorio.valor_estimado || 0), 0);
+    const valorBonecas = state.bonecasSelecionadas.reduce((total, instancia) => {
+        const boneca = state.bonecas.find((item) => Number(item.idmh) === Number(instancia.idmh));
+        return total + (boneca ? Number(boneca.valor_estimado || 0) * Number(instancia.conservacao || 0) : 0);
+    }, 0);
+    const valorAcessorios = state.acessoriosSelecionados.reduce((total, instancia) => {
+        const acessorio = state.acessorios.find((item) => Number(item.idmh) === Number(instancia.idmh));
+        return total + (acessorio ? Number(acessorio.valor_estimado || 0) * Number(instancia.conservacao || 0) : 0);
+    }, 0);
 
     elements.valorPrevisto.value = (Math.round((valorBonecas + valorAcessorios) * 100) / 100).toFixed(2);
+    atualizarVariacao();
+}
+
+function atualizarVariacao() {
+    const selecoes = [
+        ...state.bonecasSelecionadas.map((instancia) => ({
+            instancia,
+            item: state.bonecas.find((boneca) => Number(boneca.idmh) === Number(instancia.idmh))
+        })),
+        ...state.acessoriosSelecionados.map((instancia) => ({
+            instancia,
+            item: state.acessorios.find((acessorio) => Number(acessorio.idmh) === Number(instancia.idmh))
+        }))
+    ];
+
+    if (selecoes.length === 0) {
+        elements.variacao.value = formatarVariacao(0);
+        return;
+    }
+
+    if (selecoes.some(({ item }) =>
+        item?.variacao_7_dias == null || !Number.isFinite(Number(item.variacao_7_dias)))) {
+        elements.variacao.value = "Indisponível";
+        return;
+    }
+
+    const variacao = selecoes.reduce((total, { instancia, item }) =>
+        total + Number(item.variacao_7_dias) * Number(instancia.conservacao || 0), 0);
+    elements.variacao.value = formatarVariacao(Math.round(variacao * 100) / 100);
 }
 
 function formatarMoeda(valor) {
@@ -169,20 +231,29 @@ function formatarMoeda(valor) {
     });
 }
 
+function formatarVariacao(valor) {
+    const valorFormatado = formatarMoeda(valor);
+    return Number(valor) > 0 ? `+${valorFormatado}` : valorFormatado;
+}
+
 function analisarOfertaSelecionada() {
     if (!elements.form.reportValidity()) {
         return;
     }
 
-    const bonecaIds = new Set(state.bonecasSelecionadas.map(Number));
-    const acessorioIds = new Set(state.acessoriosSelecionados.map(Number));
     const itens = [
-        ...state.bonecas
-            .filter((boneca) => bonecaIds.has(Number(boneca.idmh)))
-            .map((boneca) => ({ nome: boneca.nome, valor: Number(boneca.valor_estimado || 0) })),
-        ...state.acessorios
-            .filter((acessorio) => acessorioIds.has(Number(acessorio.idmh)))
-            .map((acessorio) => ({ nome: acessorio.nome, valor: Number(acessorio.valor_estimado || 0) }))
+        ...state.bonecasSelecionadas.map((instancia) => {
+            const boneca = state.bonecas.find((item) => Number(item.idmh) === Number(instancia.idmh));
+            const valorIntacto = Number(boneca?.valor_estimado || 0);
+            const valor = valorIntacto * Number(instancia.conservacao);
+            return { nome: boneca?.nome || "Boneca", conservacao: Number(instancia.conservacao), valorIntacto, valor, desgaste: valorIntacto - valor };
+        }),
+        ...state.acessoriosSelecionados.map((instancia) => {
+            const acessorio = state.acessorios.find((item) => Number(item.idmh) === Number(instancia.idmh));
+            const valorIntacto = Number(acessorio?.valor_estimado || 0);
+            const valor = valorIntacto * Number(instancia.conservacao);
+            return { nome: acessorio?.nome || "Acessório", conservacao: Number(instancia.conservacao), valorIntacto, valor, desgaste: valorIntacto - valor };
+        })
     ];
 
     const valorOfertado = Number(elements.valor.value);
@@ -236,13 +307,19 @@ function renderizarItensAnalise(itens, valorOfertado, valorEstimado) {
         const row = document.createElement("tr");
         const nome = document.createElement("td");
         nome.textContent = item.nome;
+        const conservacao = document.createElement("td");
+        conservacao.textContent = Number(item.conservacao).toString();
+        const intacto = document.createElement("td");
+        intacto.textContent = formatarMoeda(item.valorIntacto);
         const estimado = document.createElement("td");
         estimado.textContent = formatarMoeda(item.valor);
+        const desgaste = document.createElement("td");
+        desgaste.textContent = formatarMoeda(item.desgaste);
         const parcelaCell = document.createElement("td");
         parcelaCell.textContent = parcela === null
             ? "Indisponível (sem estimativa)"
             : formatarMoeda(parcela);
-        row.append(nome, estimado, parcelaCell);
+        row.append(nome, conservacao, intacto, estimado, desgaste, parcelaCell);
         elements.analysisItems.appendChild(row);
     });
 }
@@ -296,9 +373,12 @@ function renderizarOfertas(filtro = "") {
         item.className = "line-item" + (state.ofertaSelecionada && state.ofertaSelecionada.idmh === oferta.idmh ? " selected" : "");
         const valor = Number(oferta.valor ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
         const valorPrevisto = Number(oferta.valor_previsto ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        const variacao = oferta.variacao_7_dias == null
+            ? "indisponível"
+            : `${Number(oferta.variacao_7_dias) > 0 ? "+" : ""}${Number(oferta.variacao_7_dias).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
         item.innerHTML = `
             <span class="line-item-name">${valor}</span>
-            <span class="line-item-details">${oferta.data} · Estimado: ${valorPrevisto} · ${Array.isArray(oferta.bonecas) ? oferta.bonecas.length : 0} bonecas · ${Array.isArray(oferta.acessorios) ? oferta.acessorios.length : 0} acessórios</span>
+            <span class="line-item-details">${oferta.data} · Estimado: ${valorPrevisto} · Variação (7 dias): ${variacao} · ${Array.isArray(oferta.bonecas) ? oferta.bonecas.length : 0} bonecas · ${Array.isArray(oferta.acessorios) ? oferta.acessorios.length : 0} acessórios</span>
         `;
         item.addEventListener("click", () => selecionarOferta(oferta));
         elements.list.appendChild(item);
@@ -310,10 +390,20 @@ function selecionarOferta(oferta) {
     elements.id.value = oferta.idmh;
     elements.valor.value = oferta.valor ?? "";
     elements.data.value = oferta.data || "";
-    state.bonecasSelecionadas = Array.isArray(oferta.bonecas) ? oferta.bonecas.map(Number) : [];
-    state.acessoriosSelecionados = Array.isArray(oferta.acessorios) ? oferta.acessorios.map(Number) : [];
-    renderizarCheckboxesBonecas(elements.bonecasSearch.value);
-    renderizarCheckboxesAcessorios(elements.acessoriosSearch.value);
+    state.bonecasSelecionadas = Array.isArray(oferta.bonecas)
+        ? oferta.bonecas.map((item) => typeof item === "object"
+            ? { idmh: Number(item.idmh), conservacao: Number(item.conservacao) }
+            : { idmh: Number(item), conservacao: 1 })
+        : [];
+    state.acessoriosSelecionados = Array.isArray(oferta.acessorios)
+        ? oferta.acessorios.map((item) => typeof item === "object"
+            ? { idmh: Number(item.idmh), conservacao: Number(item.conservacao) }
+            : { idmh: Number(item), conservacao: 1 })
+        : [];
+    renderizarItensDisponiveis("boneca", elements.bonecasSearch.value);
+    renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value);
+    renderizarInstancias("boneca");
+    renderizarInstancias("acessorio");
     atualizarValorPrevisto();
 
     elements.formTitle.textContent = "Editar oferta";
@@ -328,8 +418,10 @@ function novaOferta() {
     state.acessoriosSelecionados = [];
     elements.form.reset();
     elements.id.value = "";
-    renderizarCheckboxesBonecas(elements.bonecasSearch.value);
-    renderizarCheckboxesAcessorios(elements.acessoriosSearch.value);
+    renderizarItensDisponiveis("boneca", elements.bonecasSearch.value);
+    renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value);
+    renderizarInstancias("boneca");
+    renderizarInstancias("acessorio");
     atualizarValorPrevisto();
     elements.formTitle.textContent = "Nova oferta";
     elements.formSubtitle.textContent = "Preencha os dados da oferta.";
@@ -339,13 +431,20 @@ function novaOferta() {
 
 async function salvarOferta(evento) {
     evento.preventDefault();
+    if (!elements.form.reportValidity()) return;
 
     const payload = {
         idmh: elements.id.value ? Number(elements.id.value) : null,
         valor: Number(elements.valor.value),
         data: elements.data.value,
-        bonecas: state.bonecasSelecionadas,
-        acessorios: state.acessoriosSelecionados
+        bonecas: state.bonecasSelecionadas.map((item) => ({
+            idmh: Number(item.idmh),
+            conservacao: item.conservacao
+        })),
+        acessorios: state.acessoriosSelecionados.map((item) => ({
+            idmh: Number(item.idmh),
+            conservacao: item.conservacao
+        }))
     };
 
     try {

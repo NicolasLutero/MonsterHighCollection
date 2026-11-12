@@ -155,17 +155,32 @@ function renderizarBonecas(filtro = "") {
         const personagens = Array.isArray(boneca.personagens) && boneca.personagens.length > 0
             ? boneca.personagens.map((personagem) => personagem.nome ?? personagem).join(", ")
             : "Sem personagem";
+        const valorEstimado = boneca.valor_estimado == null
+            ? "Valor estimado indisponível"
+            : `Estimado: ${formatarMoeda(boneca.valor_estimado)}`;
+        const variacao = boneca.variacao_7_dias == null
+            ? "Variação (7 dias): indisponível"
+            : `Variação (7 dias): ${formatarVariacao(boneca.variacao_7_dias)}`;
 
         const nome = document.createElement("span");
         nome.className = "line-item-name";
         nome.textContent = boneca.nome;
         const detalhes = document.createElement("span");
         detalhes.className = "line-item-details";
-        detalhes.textContent = `${colecaoNome} · ${personagens}`;
+        detalhes.textContent = `${colecaoNome} · ${personagens} · ${valorEstimado} · ${variacao}`;
         item.append(nome, detalhes);
         item.addEventListener("click", () => selecionarBoneca(boneca));
         elements.dollsList.appendChild(item);
     });
+}
+
+function formatarMoeda(valor) {
+    return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatarVariacao(valor) {
+    const sinal = Number(valor) > 0 ? "+" : "";
+    return `${sinal}${formatarMoeda(valor)}`;
 }
 
 function selecionarBoneca(boneca, limparAviso = true) {

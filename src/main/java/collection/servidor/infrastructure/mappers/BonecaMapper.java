@@ -20,7 +20,8 @@ public class BonecaMapper {
                 orm.getIdmh(),
                 orm.getNome(),
                 colecaoMapper.toDomain(orm.getColecao()),
-                valor
+                valor,
+                orm.getVariacao7Dias() != null ? orm.getVariacao7Dias().doubleValue() : null
         );
     }
 

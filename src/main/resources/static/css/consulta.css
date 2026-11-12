@@ -201,7 +201,7 @@ main {
 
 .dolls-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -324,13 +324,14 @@ main {
 
 .accessory {
     padding: 9px 10px;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px 80px;
     align-items: center;
-    justify-content: space-between;
+    column-gap: 8px;
 
     background: #fafafa;
 
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .accessory + .accessory {
@@ -338,13 +339,39 @@ main {
 }
 
 .accessory-name {
+    min-width: 0;
     font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .accessory-value {
+    min-width: 0;
     color: #666;
-    margin-left: 10px;
     white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.accessory-variation {
+    min-width: 0;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.accessory-variation.up {
+    color: #218838;
+}
+
+.accessory-variation.down {
+    color: #c62828;
+}
+
+.accessory-variation.neutral {
+    color: #777;
 }
 
 

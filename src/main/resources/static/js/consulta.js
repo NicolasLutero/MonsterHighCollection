@@ -254,21 +254,34 @@ async function carregarAcessorios(nomeBoneca, container) {
             const item = document.createElement("div");
             item.className = "accessory";
 
-            const valor = acessorio.valor_estimado !== null
+            const valor = acessorio.valor_estimado != null
                 ? `R$ ${Number(acessorio.valor_estimado)
                     .toFixed(2)
                     .replace(".", ",")}`
                 : "Não informado";
+            const nome = Array.from(acessorio.nome || "");
+            const nomeExibido = nome.length > 20
+                ? `${nome.slice(0, 20).join("")}…`
+                : nome.join("");
+            const variacao = formatarVariacaoPercentual(
+                acessorio.valor_estimado,
+                acessorio.variacao_7_dias
+            );
 
-            item.innerHTML = `
-                <span class="accessory-name">
-                    ${acessorio.nome}
-                </span>
-                </t>
-                <span class="accessory-value">
-                    ${valor}
-                </span>
-            `;
+            const nomeElement = document.createElement("span");
+            nomeElement.className = "accessory-name";
+            nomeElement.textContent = nomeExibido;
+            nomeElement.title = acessorio.nome || "";
+
+            const valorElement = document.createElement("span");
+            valorElement.className = "accessory-value";
+            valorElement.textContent = valor;
+
+            const variacaoElement = document.createElement("span");
+            variacaoElement.className = `accessory-variation ${variacao.classe}`;
+            variacaoElement.textContent = variacao.texto;
+
+            item.append(nomeElement, valorElement, variacaoElement);
 
             lista.appendChild(item);
         });
@@ -454,6 +467,12 @@ async function atualizarBonecas() {
                     <strong>S/ Acessórios:</strong>
                     ${formatarValor(valorBoneca)}
                 </div>
+                <div>
+                    <strong>Últimos 7 Dias:</strong>
+                    ${boneca.variacao_7_dias != null
+                        ? formatarVariacao(boneca.variacao_7_dias)
+                        : "Indisponível"}
+                </div>
             </div>
         `;
 
@@ -481,6 +500,40 @@ async function atualizarBonecas() {
 
         dollsContainer.appendChild(card);
     }
+}
+
+function formatarVariacao(valor) {
+    const sinal = Number(valor) > 0 ? "+" : "";
+    return `${sinal}R$ ${Number(valor).toFixed(2).replace(".", ",")}`;
+}
+
+function formatarVariacaoPercentual(valorAtual, variacao) {
+    if (valorAtual == null || variacao == null) {
+        return { texto: "Indisponível", classe: "neutral" };
+    }
+
+    const atual = Number(valorAtual);
+    const diferenca = Number(variacao);
+    if (!Number.isFinite(atual) || !Number.isFinite(diferenca)) {
+        return { texto: "Indisponível", classe: "neutral" };
+    }
+    if (diferenca === 0) {
+        return { texto: "0,00%", classe: "neutral" };
+    }
+
+    const valorAnterior = atual - diferenca;
+    if (valorAnterior <= 0) {
+        return { texto: "Indisponível", classe: "neutral" };
+    }
+
+    const percentual = diferenca / valorAnterior * 100;
+    const sinal = percentual > 0 ? "+" : "";
+    const seta = percentual > 0 ? "▲" : "▼";
+    const textoPercentual = `${sinal}${percentual.toFixed(2).replace(".", ",")}%`;
+    return {
+        texto: `${seta} ${textoPercentual}`,
+        classe: percentual > 0 ? "up" : "down"
+    };
 }
 
 

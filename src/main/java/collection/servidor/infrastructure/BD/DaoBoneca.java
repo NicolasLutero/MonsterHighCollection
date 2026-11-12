@@ -93,6 +93,7 @@ public class DaoBoneca {
                 }
 
                 map.put("valor_estimado", b.getValorEstimado());
+                map.put("variacao_7_dias", b.getVariacao7Dias());
                 resultado.add(map);
             }
         }
@@ -108,6 +109,8 @@ public class DaoBoneca {
             Map<String, Object> boneca = new HashMap<>();
             boneca.put("idmh", b.getIdmh());
             boneca.put("nome", b.getNome());
+            boneca.put("valor_estimado", b.getValorEstimado());
+            boneca.put("variacao_7_dias", b.getVariacao7Dias());
 
             Map<String, Object> colecao = new HashMap<>();
             if (b.getColecao() != null) {
@@ -189,17 +192,17 @@ public class DaoBoneca {
 
         List<AcessorioOrm> acessorios = acessorioRepo.findByBoneca_Idmh(idmh);
         for (AcessorioOrm a : acessorios) {
-            List<OfertaOrm> ofertasComAcessorio = ofertaRepo.findByAcessorios_Idmh(a.getIdmh());
+            List<OfertaOrm> ofertasComAcessorio = ofertaRepo.findByAcessorios_Acessorio_Idmh(a.getIdmh());
             for (OfertaOrm o : ofertasComAcessorio) {
-                o.getAcessorios().removeIf(ac -> ac.getIdmh().equals(a.getIdmh()));
+                o.getAcessorios().removeIf(relacao -> relacao.getAcessorio().getIdmh().equals(a.getIdmh()));
                 ofertaRepo.save(o);
             }
             acessorioRepo.delete(a);
         }
 
-        List<OfertaOrm> ofertasWithBoneca = ofertaRepo.findByBonecas_Idmh(idmh);
+        List<OfertaOrm> ofertasWithBoneca = ofertaRepo.findByBonecas_Boneca_Idmh(idmh);
         for (OfertaOrm o : ofertasWithBoneca) {
-            o.getBonecas().removeIf(bo -> bo.getIdmh().equals(idmh));
+            o.getBonecas().removeIf(relacao -> relacao.getBoneca().getIdmh().equals(idmh));
             ofertaRepo.save(o);
         }
 
@@ -208,10 +211,20 @@ public class DaoBoneca {
 
     @Transactional
     public void atualizarValoresEstimados(Map<Integer, Float> valores) throws SQLException {
+        atualizarValoresEstimados(valores, Map.of());
+    }
+
+    @Transactional
+    public void atualizarValoresEstimados(
+            Map<Integer, Float> valores,
+            Map<Integer, BigDecimal> variacoes) throws SQLException {
         for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
             BonecaOrm b = bonecaRepo.findById(entrada.getKey()).orElse(null);
             if (b != null) {
                 b.setValorEstimado(BigDecimal.valueOf(entrada.getValue()));
+                if (variacoes.containsKey(entrada.getKey())) {
+                    b.setVariacao7Dias(variacoes.get(entrada.getKey()));
+                }
                 bonecaRepo.save(b);
             }
         }

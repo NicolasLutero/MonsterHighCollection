@@ -13,12 +13,18 @@ public class Boneca {
     private String nome;
     private Colecao colecao;
     private double valorEstimado;
+    private Double variacao7Dias;
     
     public Boneca(int idmh, String nome, Colecao colecao, double valorEstimado) {
+        this(idmh, nome, colecao, valorEstimado, null);
+    }
+
+    public Boneca(int idmh, String nome, Colecao colecao, double valorEstimado, Double variacao7Dias) {
         this.idmh = idmh;
         this.nome = nome;
         this.colecao = colecao;
         this.valorEstimado = valorEstimado;
+        this.variacao7Dias = variacao7Dias;
     }
     
     public int getIdmh() {
@@ -35,5 +41,9 @@ public class Boneca {
 
     public double getValorEstimado() {
         return valorEstimado;
+    }
+
+    public Double getVariacao7Dias() {
+        return variacao7Dias;
     }
 }

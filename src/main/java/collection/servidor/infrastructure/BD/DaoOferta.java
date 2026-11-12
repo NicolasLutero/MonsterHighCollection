@@ -7,7 +7,10 @@ import collection.servidor.infrastructure.mappers.AcessorioMapper;
 import collection.servidor.infrastructure.mappers.BonecaMapper;
 import collection.servidor.infrastructure.mappers.OfertaMapper;
 import collection.servidor.infrastructure.orm.AcessorioOrm;
+import collection.servidor.infrastructure.orm.AcessorioOfertaOrm;
 import collection.servidor.infrastructure.orm.BonecaOrm;
+import collection.servidor.infrastructure.orm.BonecaOfertaOrm;
+import collection.servidor.infrastructure.orm.ColecaoOrm;
 import collection.servidor.infrastructure.orm.OfertaOrm;
 import collection.servidor.infrastructure.repositories.AcessorioJpaRepository;
 import collection.servidor.infrastructure.repositories.BonecaJpaRepository;
@@ -94,6 +97,57 @@ public class DaoOferta {
     }
 
     @Transactional(readOnly = true)
+    public Map<Integer, Map<String, Object>> getItensDetalhadosPorOferta() {
+        Map<Integer, Map<String, Object>> resultado = new HashMap<>();
+        for (OfertaOrm oferta : ofertaRepo.findAllByOrderByDataDescIdmhDesc()) {
+            List<Map<String, Object>> bonecas = oferta.getBonecas().stream()
+                    .sorted(Comparator.comparing(BonecaOfertaOrm::getId))
+                    .map(relacao -> {
+                        BonecaOrm boneca = relacao.getBoneca();
+                        Map<String, Object> item = new LinkedHashMap<>();
+                        item.put("idmh", boneca.getIdmh());
+                        item.put("nome", boneca.getNome());
+                        item.put("conservacao", relacao.getConservacao());
+                        item.put("linha", mapaLinha(boneca.getColecao()));
+                        return item;
+                    })
+                    .toList();
+            List<Map<String, Object>> acessorios = oferta.getAcessorios().stream()
+                    .sorted(Comparator.comparing(AcessorioOfertaOrm::getId))
+                    .map(relacao -> {
+                        AcessorioOrm acessorio = relacao.getAcessorio();
+                        BonecaOrm boneca = acessorio.getBoneca();
+                        Map<String, Object> bonecaDetalhada = new LinkedHashMap<>();
+                        bonecaDetalhada.put("idmh", boneca.getIdmh());
+                        bonecaDetalhada.put("nome", boneca.getNome());
+                        bonecaDetalhada.put("linha", mapaLinha(boneca.getColecao()));
+
+                        Map<String, Object> item = new LinkedHashMap<>();
+                        item.put("idmh", acessorio.getIdmh());
+                        item.put("nome", acessorio.getNome());
+                        item.put("conservacao", relacao.getConservacao());
+                        item.put("boneca", bonecaDetalhada);
+                        return item;
+                    })
+                    .toList();
+            Map<String, Object> itens = new LinkedHashMap<>();
+            itens.put("bonecas", bonecas);
+            itens.put("acessorios", acessorios);
+            resultado.put(oferta.getIdmh(), itens);
+        }
+        return resultado;
+    }
+
+    private Map<String, Object> mapaLinha(ColecaoOrm colecao) {
+        Map<String, Object> linha = new LinkedHashMap<>();
+        linha.put("idmh", colecao.getIdmh());
+        linha.put("nome", colecao.getNome());
+        linha.put("geracao", colecao.getGeracao());
+        linha.put("ano", colecao.getAno());
+        return linha;
+    }
+
+    @Transactional(readOnly = true)
     @SuppressWarnings({"rawtypes", "unchecked"})
     public List getAllDetalhado() throws SQLException {
         List<OfertaOrm> todas = ofertaRepo.findAllByOrderByDataDescIdmhDesc();
@@ -104,19 +158,22 @@ public class DaoOferta {
             oferta.put("idmh", o.getIdmh());
             oferta.put("valor", o.getValor().doubleValue());
             oferta.put("valor_previsto", o.getValorPrevisto());
+            oferta.put("variacao_7_dias", o.getVariacao7Dias() != null ? o.getVariacao7Dias().doubleValue() : null);
             oferta.put("data", o.getData().toLocalDate().toString());
 
-            List<Integer> bonecas = o.getBonecas().stream()
-                    .map(BonecaOrm::getIdmh)
-                    .distinct()
-                    .sorted()
+            List<Map<String, Object>> bonecas = o.getBonecas().stream()
+                    .sorted(Comparator.comparing(BonecaOfertaOrm::getId))
+                    .map(relacao -> Map.<String, Object>of(
+                            "idmh", relacao.getBoneca().getIdmh(),
+                            "conservacao", relacao.getConservacao().doubleValue()))
                     .toList();
             oferta.put("bonecas", bonecas);
 
-            List<Integer> acessorios = o.getAcessorios().stream()
-                    .map(AcessorioOrm::getIdmh)
-                    .distinct()
-                    .sorted()
+            List<Map<String, Object>> acessorios = o.getAcessorios().stream()
+                    .sorted(Comparator.comparing(AcessorioOfertaOrm::getId))
+                    .map(relacao -> Map.<String, Object>of(
+                            "idmh", relacao.getAcessorio().getIdmh(),
+                            "conservacao", relacao.getConservacao().doubleValue()))
                     .toList();
             oferta.put("acessorios", acessorios);
 
@@ -127,14 +184,14 @@ public class DaoOferta {
 
     @Transactional(readOnly = true)
     public List<Oferta> getByAcessorio(int acessorioIdmh) throws SQLException {
-        return ofertaRepo.findByAcessorios_Idmh(acessorioIdmh).stream()
+        return ofertaRepo.findByAcessorios_Acessorio_Idmh(acessorioIdmh).stream()
                 .map(ofertaMapper::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<Oferta> getByBoneca(int bonecaIdmh) throws SQLException {
-        return ofertaRepo.findByBonecas_Idmh(bonecaIdmh).stream()
+        return ofertaRepo.findByBonecas_Boneca_Idmh(bonecaIdmh).stream()
                 .map(ofertaMapper::toDomain)
                 .toList();
     }
@@ -152,12 +209,12 @@ public class DaoOferta {
 
             List<String> itens = new ArrayList<>();
             o.getBonecas().stream()
-                    .map(BonecaOrm::getIdmh)
+                    .map(relacao -> relacao.getBoneca().getIdmh())
                     .sorted()
                     .forEach(id -> itens.add("B(" + id + ")"));
 
             o.getAcessorios().stream()
-                    .map(AcessorioOrm::getIdmh)
+                    .map(relacao -> relacao.getAcessorio().getIdmh())
                     .sorted()
                     .forEach(id -> itens.add("A(" + id + ")"));
 
@@ -169,20 +226,30 @@ public class DaoOferta {
 
     @Transactional
     public void relacionarAcessorio(int ofertaIdmh, int acessorioIdmh) throws SQLException {
+        relacionarAcessorio(ofertaIdmh, acessorioIdmh, BigDecimal.ONE);
+    }
+
+    @Transactional
+    public void relacionarAcessorio(int ofertaIdmh, int acessorioIdmh, BigDecimal conservacao) throws SQLException {
         OfertaOrm o = ofertaRepo.findById(ofertaIdmh).orElse(null);
         AcessorioOrm a = acessorioRepo.findById(acessorioIdmh).orElse(null);
         if (o != null && a != null) {
-            o.getAcessorios().add(a);
+            o.getAcessorios().add(new AcessorioOfertaOrm(o, a, conservacao));
             ofertaRepo.save(o);
         }
     }
 
     @Transactional
     public void relacionarBoneca(int ofertaIdmh, int bonecaIdmh) throws SQLException {
+        relacionarBoneca(ofertaIdmh, bonecaIdmh, BigDecimal.ONE);
+    }
+
+    @Transactional
+    public void relacionarBoneca(int ofertaIdmh, int bonecaIdmh, BigDecimal conservacao) throws SQLException {
         OfertaOrm o = ofertaRepo.findById(ofertaIdmh).orElse(null);
         BonecaOrm b = bonecaRepo.findById(bonecaIdmh).orElse(null);
         if (o != null && b != null) {
-            o.getBonecas().add(b);
+            o.getBonecas().add(new BonecaOfertaOrm(o, b, conservacao));
             ofertaRepo.save(o);
         }
     }
@@ -210,16 +277,34 @@ public class DaoOferta {
         List<OfertaOrm> todas = ofertaRepo.findAll();
         for (OfertaOrm o : todas) {
             BigDecimal somaBonecas = o.getBonecas().stream()
-                    .map(BonecaOrm::getValorEstimado)
-                    .filter(Objects::nonNull)
+                    .map(relacao -> relacao.getBoneca().getValorEstimado() == null
+                            ? BigDecimal.ZERO
+                            : relacao.getBoneca().getValorEstimado().multiply(relacao.getConservacao()))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             BigDecimal somaAcessorios = o.getAcessorios().stream()
-                    .map(AcessorioOrm::getValorEstimado)
-                    .filter(Objects::nonNull)
+                    .map(relacao -> relacao.getAcessorio().getValorEstimado() == null
+                            ? BigDecimal.ZERO
+                            : relacao.getAcessorio().getValorEstimado().multiply(relacao.getConservacao()))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             o.setValorPrevisto(somaBonecas.add(somaAcessorios));
+
+            boolean variacaoCompleta = o.getBonecas().stream()
+                    .allMatch(relacao -> relacao.getBoneca().getVariacao7Dias() != null)
+                    && o.getAcessorios().stream()
+                    .allMatch(relacao -> relacao.getAcessorio().getVariacao7Dias() != null);
+            if (variacaoCompleta) {
+                BigDecimal variacaoBonecas = o.getBonecas().stream()
+                        .map(relacao -> relacao.getBoneca().getVariacao7Dias().multiply(relacao.getConservacao()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal variacaoAcessorios = o.getAcessorios().stream()
+                        .map(relacao -> relacao.getAcessorio().getVariacao7Dias().multiply(relacao.getConservacao()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                o.setVariacao7Dias(variacaoBonecas.add(variacaoAcessorios));
+            } else {
+                o.setVariacao7Dias(null);
+            }
             ofertaRepo.save(o);
         }
     }
@@ -228,13 +313,43 @@ public class DaoOferta {
     public List<Boneca> bonecasNaOferta(int ofertaIdmh) throws SQLException {
         OfertaOrm o = ofertaRepo.findById(ofertaIdmh).orElse(null);
         if (o == null) return List.of();
-        return o.getBonecas().stream().map(bonecaMapper::toDomain).toList();
+        return o.getBonecas().stream()
+                .map(BonecaOfertaOrm::getBoneca)
+                .map(bonecaMapper::toDomain)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> bonecasComConservacaoNaOferta(int ofertaIdmh) throws SQLException {
+        OfertaOrm o = ofertaRepo.findById(ofertaIdmh).orElse(null);
+        if (o == null) return List.of();
+        return o.getBonecas().stream()
+                .sorted(Comparator.comparing(BonecaOfertaOrm::getId))
+                .map(relacao -> Map.<String, Object>of(
+                        "idmh", relacao.getBoneca().getIdmh(),
+                        "conservacao", relacao.getConservacao().doubleValue()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<Acessorio> acessoriosNaOferta(int ofertaIdmh) throws SQLException {
         OfertaOrm o = ofertaRepo.findById(ofertaIdmh).orElse(null);
         if (o == null) return List.of();
-        return o.getAcessorios().stream().map(acessorioMapper::toDomain).toList();
+        return o.getAcessorios().stream()
+                .map(AcessorioOfertaOrm::getAcessorio)
+                .map(acessorioMapper::toDomain)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> acessoriosComConservacaoNaOferta(int ofertaIdmh) throws SQLException {
+        OfertaOrm o = ofertaRepo.findById(ofertaIdmh).orElse(null);
+        if (o == null) return List.of();
+        return o.getAcessorios().stream()
+                .sorted(Comparator.comparing(AcessorioOfertaOrm::getId))
+                .map(relacao -> Map.<String, Object>of(
+                        "idmh", relacao.getAcessorio().getIdmh(),
+                        "conservacao", relacao.getConservacao().doubleValue()))
+                .toList();
     }
 }

@@ -33,7 +33,7 @@ public class OfertaService {
             for (int acessorio_idmh : acessorios){
                 daoOferta.relacionarAcessorio(novaOferta.getIdmh(), acessorio_idmh);
             }
-            for (int boneca_idmh : acessorios){
+            for (int boneca_idmh : bonecas){
                 daoOferta.relacionarBoneca(novaOferta.getIdmh(), boneca_idmh);
             }
         } catch (SQLException e){

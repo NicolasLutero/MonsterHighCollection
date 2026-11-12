@@ -73,9 +73,9 @@ public class DaoAcessorio {
 
     @Transactional
     public void excluir(int idmh) throws SQLException {
-        List<OfertaOrm> ofertas = ofertaRepo.findByAcessorios_Idmh(idmh);
+        List<OfertaOrm> ofertas = ofertaRepo.findByAcessorios_Acessorio_Idmh(idmh);
         for (OfertaOrm o : ofertas) {
-            o.getAcessorios().removeIf(a -> a.getIdmh().equals(idmh));
+            o.getAcessorios().removeIf(relacao -> relacao.getAcessorio().getIdmh().equals(idmh));
             ofertaRepo.save(o);
         }
         acessorioRepo.deleteById(idmh);
@@ -102,6 +102,7 @@ public class DaoAcessorio {
             acessorio.put("idmh", a.getIdmh());
             acessorio.put("nome", a.getNome());
             acessorio.put("valor_estimado", a.getValorEstimado() != null ? a.getValorEstimado().doubleValue() : 0.0);
+            acessorio.put("variacao_7_dias", a.getVariacao7Dias() != null ? a.getVariacao7Dias().doubleValue() : null);
 
             Map<String, Object> boneca = new HashMap<>();
             if (a.getBoneca() != null) {
@@ -126,6 +127,7 @@ public class DaoAcessorio {
             acessorio.put("nome", a.getNome());
             acessorio.put("boneca_idmh", a.getBoneca().getIdmh());
             acessorio.put("valor_estimado", a.getValorEstimado() != null ? a.getValorEstimado().doubleValue() : 0.0);
+            acessorio.put("variacao_7_dias", a.getVariacao7Dias() != null ? a.getVariacao7Dias().doubleValue() : null);
             acessorios.add(acessorio);
         }
         return acessorios;
@@ -133,10 +135,20 @@ public class DaoAcessorio {
 
     @Transactional
     public void atualizarValoresEstimados(Map<Integer, Float> valores) throws SQLException {
+        atualizarValoresEstimados(valores, Map.of());
+    }
+
+    @Transactional
+    public void atualizarValoresEstimados(
+            Map<Integer, Float> valores,
+            Map<Integer, BigDecimal> variacoes) throws SQLException {
         for (Map.Entry<Integer, Float> entrada : valores.entrySet()) {
             AcessorioOrm a = acessorioRepo.findById(entrada.getKey()).orElse(null);
             if (a != null) {
                 a.setValorEstimado(BigDecimal.valueOf(entrada.getValue()));
+                if (variacoes.containsKey(entrada.getKey())) {
+                    a.setVariacao7Dias(variacoes.get(entrada.getKey()));
+                }
                 acessorioRepo.save(a);
             }
         }

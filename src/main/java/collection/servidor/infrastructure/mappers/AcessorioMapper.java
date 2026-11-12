@@ -20,7 +20,8 @@ public class AcessorioMapper {
                 orm.getIdmh(),
                 orm.getNome(),
                 bonecaMapper.toDomain(orm.getBoneca()),
-                valor
+                valor,
+                orm.getVariacao7Dias() != null ? orm.getVariacao7Dias().doubleValue() : null
         );
     }
 

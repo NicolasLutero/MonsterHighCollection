@@ -6,13 +6,13 @@ SELECT pg_catalog.setval('public.obra_idmh_seq', 68, true);
 SELECT pg_catalog.setval('public.personagem_idmh_seq', 39, true);
 
 ALTER TABLE ONLY public.acessorio_oferta
-    ADD CONSTRAINT acessorio_oferta_pkey PRIMARY KEY (acessorio_idmh, oferta_idmh);
+    ADD CONSTRAINT acessorio_oferta_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY public.acessorio
     ADD CONSTRAINT acessorio_pkey PRIMARY KEY (idmh);
 
 ALTER TABLE ONLY public.boneca_oferta
-    ADD CONSTRAINT boneca_oferta_pkey PRIMARY KEY (boneca_idmh, oferta_idmh);
+    ADD CONSTRAINT boneca_oferta_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY public.boneca_personagem
     ADD CONSTRAINT boneca_personagem_pkey PRIMARY KEY (boneca_idmh, personagem_idmh);
@@ -41,11 +41,17 @@ ALTER TABLE ONLY public.acessorio_oferta
 ALTER TABLE ONLY public.acessorio_oferta
     ADD CONSTRAINT acessorio_oferta_oferta_id_fkey FOREIGN KEY (oferta_idmh) REFERENCES public.oferta(idmh) ON DELETE CASCADE;
 
+ALTER TABLE ONLY public.acessorio_oferta
+    ADD CONSTRAINT acessorio_oferta_conservacao_check CHECK (conservacao >= 0 AND conservacao <= 1);
+
 ALTER TABLE ONLY public.boneca_oferta
     ADD CONSTRAINT boneca_oferta_boneca_id_fkey FOREIGN KEY (boneca_idmh) REFERENCES public.boneca(idmh) ON DELETE CASCADE;
 
 ALTER TABLE ONLY public.boneca_oferta
     ADD CONSTRAINT boneca_oferta_oferta_id_fkey FOREIGN KEY (oferta_idmh) REFERENCES public.oferta(idmh) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.boneca_oferta
+    ADD CONSTRAINT boneca_oferta_conservacao_check CHECK (conservacao >= 0 AND conservacao <= 1);
 
 ALTER TABLE ONLY public.boneca_personagem
     ADD CONSTRAINT boneca_personagem_boneca_id_fkey FOREIGN KEY (boneca_idmh) REFERENCES public.boneca(idmh);

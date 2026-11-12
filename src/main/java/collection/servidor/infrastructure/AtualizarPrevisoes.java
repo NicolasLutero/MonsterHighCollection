@@ -7,11 +7,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +56,8 @@ public class AtualizarPrevisoes {
 
             Map<Integer, Float> valoresBonecas = new java.util.HashMap<>();
             Map<Integer, Float> valoresAcessorios = new java.util.HashMap<>();
+            Map<Integer, BigDecimal> variacoesBonecas = new java.util.HashMap<>();
+            Map<Integer, BigDecimal> variacoesAcessorios = new java.util.HashMap<>();
 
             for (Map.Entry<String, Object> entrada : series.entrySet()) {
 
@@ -64,7 +68,7 @@ public class AtualizarPrevisoes {
 
                 Map<String, Object> registroAtual = historico.stream()
                         .max(java.util.Comparator.comparing(
-                                registro -> (String) registro.get("data")
+                                registro -> LocalDate.parse((String) registro.get("data"))
                         ))
                         .orElse(null);
 
@@ -72,27 +76,27 @@ public class AtualizarPrevisoes {
                     continue;
                 }
 
-                List<Number> valores =
-                        (List<Number>) registroAtual.get("valores");
-
-                float valorEstimado = valores.get(1).floatValue();
+                BigDecimal valorAtual = valorEstimado(registroAtual);
+                BigDecimal variacao = calcularVariacao(historico, registroAtual);
 
                 if (identificador.startsWith("B(")) {
                     int idmh = Integer.parseInt(
                             identificador.substring(2, identificador.length() - 1)
                     );
-                    valoresBonecas.put(idmh, valorEstimado);
+                    valoresBonecas.put(idmh, valorAtual.floatValue());
+                    variacoesBonecas.put(idmh, variacao);
 
                 } else if (identificador.startsWith("A(")) {
                     int idmh = Integer.parseInt(
                             identificador.substring(2, identificador.length() - 1)
                     );
-                    valoresAcessorios.put(idmh, valorEstimado);
+                    valoresAcessorios.put(idmh, valorAtual.floatValue());
+                    variacoesAcessorios.put(idmh, variacao);
                 }
             }
 
-            daoBoneca.atualizarValoresEstimados(valoresBonecas);
-            daoAcessorio.atualizarValoresEstimados(valoresAcessorios);
+            daoBoneca.atualizarValoresEstimados(valoresBonecas, variacoesBonecas);
+            daoAcessorio.atualizarValoresEstimados(valoresAcessorios, variacoesAcessorios);
             daoOferta.atualizarValoresPrevistosPelosItens();
 
         } catch (SQLException e) {
@@ -111,5 +115,29 @@ public class AtualizarPrevisoes {
                     "Requisição ao estimador interrompida.", e
             );
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static BigDecimal valorEstimado(Map<String, Object> registro) {
+        List<Number> valores = (List<Number>) registro.get("valores");
+        if (valores == null || valores.size() < 2 || valores.get(1) == null) {
+            throw new IllegalArgumentException("Registro do estimador sem valor previsto válido.");
+        }
+        return BigDecimal.valueOf(valores.get(1).doubleValue());
+    }
+
+    static BigDecimal calcularVariacao(
+            List<Map<String, Object>> historico,
+            Map<String, Object> registroAtual) {
+        LocalDate dataAtual = LocalDate.parse((String) registroAtual.get("data"));
+        BigDecimal valorAnterior = historico.stream()
+                .filter(registro -> !LocalDate.parse((String) registro.get("data"))
+                        .isAfter(dataAtual.minusDays(7)))
+                .max(java.util.Comparator.comparing(
+                        registro -> LocalDate.parse((String) registro.get("data"))
+                ))
+                .map(AtualizarPrevisoes::valorEstimado)
+                .orElse(null);
+        return valorAnterior == null ? null : valorEstimado(registroAtual).subtract(valorAnterior);
     }
 }

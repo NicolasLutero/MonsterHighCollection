@@ -88,13 +88,28 @@ function renderizarAcessorios(filtro = "") {
         item.type = "button";
         item.className = "line-item" + (state.acessorioSelecionado && state.acessorioSelecionado.idmh === acessorio.idmh ? " selected" : "");
         const bonecaNome = acessorio.boneca && acessorio.boneca.nome ? acessorio.boneca.nome : "Boneca não informada";
+        const valorEstimado = acessorio.valor_estimado == null
+            ? "Valor estimado indisponível"
+            : `Estimado: ${formatarMoeda(acessorio.valor_estimado)}`;
+        const variacao = acessorio.variacao_7_dias == null
+            ? "Variação (7 dias): indisponível"
+            : `Variação (7 dias): ${formatarVariacao(acessorio.variacao_7_dias)}`;
         item.innerHTML = `
             <span class="line-item-name">${acessorio.nome}</span>
-            <span class="line-item-details">${bonecaNome}</span>
+            <span class="line-item-details">${bonecaNome} · ${valorEstimado} · ${variacao}</span>
         `;
         item.addEventListener("click", () => selecionarAcessorio(acessorio));
         elements.list.appendChild(item);
     });
+}
+
+function formatarMoeda(valor) {
+    return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatarVariacao(valor) {
+    const sinal = Number(valor) > 0 ? "+" : "";
+    return `${sinal}${formatarMoeda(valor)}`;
 }
 
 function selecionarAcessorio(acessorio) {
