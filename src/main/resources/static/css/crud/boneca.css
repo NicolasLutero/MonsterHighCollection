@@ -33,7 +33,8 @@ body {
     overflow-x: auto;
 }
 
-.navbar-links a {
+.navbar-links a,
+.navbar-links form button {
     padding: 22px 13px;
     color: #ddd;
     text-decoration: none;
@@ -41,7 +42,21 @@ body {
     border-bottom: 3px solid transparent;
 }
 
-.navbar-links a:hover {
+.navbar-links form {
+    margin: 0;
+}
+
+.navbar-links form button {
+    border-top: 0;
+    border-right: 0;
+    border-left: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+.navbar-links a:hover,
+.navbar-links form button:hover {
     color: white;
     background: #333;
 }

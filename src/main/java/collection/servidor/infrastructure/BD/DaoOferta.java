@@ -148,10 +148,9 @@ public class DaoOferta {
     }
 
     @Transactional(readOnly = true)
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public List getAllDetalhado() throws SQLException {
+    public List<Map<String, Object>> getAllDetalhado() throws SQLException {
         List<OfertaOrm> todas = ofertaRepo.findAllByOrderByDataDescIdmhDesc();
-        List ofertas = new ArrayList();
+        List<Map<String, Object>> ofertas = new ArrayList<>();
 
         for (OfertaOrm o : todas) {
             Map<String, Object> oferta = new LinkedHashMap<>();
@@ -208,17 +207,27 @@ public class DaoOferta {
             oferta.put("valor_previsto", o.getValorPrevisto() != null ? o.getValorPrevisto().doubleValue() : 0.0);
 
             List<String> itens = new ArrayList<>();
+            List<Double> conservacoes = new ArrayList<>();
             o.getBonecas().stream()
-                    .map(relacao -> relacao.getBoneca().getIdmh())
-                    .sorted()
-                    .forEach(id -> itens.add("B(" + id + ")"));
+                    .sorted(Comparator.comparing(BonecaOfertaOrm::getId))
+                    .forEach(relacao -> {
+                        itens.add("B(" + relacao.getBoneca().getIdmh() + ")");
+                        conservacoes.add(relacao.getConservacao().doubleValue());
+                    });
 
             o.getAcessorios().stream()
-                    .map(relacao -> relacao.getAcessorio().getIdmh())
-                    .sorted()
-                    .forEach(id -> itens.add("A(" + id + ")"));
+                    .sorted(Comparator.comparing(AcessorioOfertaOrm::getId))
+                    .forEach(relacao -> {
+                        itens.add("A(" + relacao.getAcessorio().getIdmh() + ")");
+                        conservacoes.add(relacao.getConservacao().doubleValue());
+                    });
 
             oferta.put("itens", itens);
+            if (itens.size() != conservacoes.size()) {
+                throw new IllegalStateException(
+                        "A oferta " + o.getIdmh() + " tem itens sem conservação alinhada.");
+            }
+            oferta.put("conservacoes", conservacoes);
             body.put(String.valueOf(o.getIdmh()), oferta);
         }
         return body;

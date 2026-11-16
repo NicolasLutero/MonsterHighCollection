@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rankings e histórico - Monster High Collection</title>
+    <link rel="stylesheet" th:href="@{/css/ranking.css(v=1)}">
+</head>
+<body>
+<header class="ranking-header">
+    <div>
+        <h1>Rankings e histórico</h1>
+        <p>Variação dos valores previstos entre agora e sete dias atrás.</p>
+    </div>
+    <nav aria-label="Navegação principal">
+        <a href="/consulta/">Consulta</a>
+        <a href="/ranking" aria-current="page">Rankings</a>
+    </nav>
+</header>
+
+<main class="ranking-page">
+    <p id="ranking-status" class="ranking-status" role="status">Carregando rankings...</p>
+
+    <details class="ranking-section" id="offers-section">
+        <summary>Ofertas <span id="offers-count" class="ranking-count"></span></summary>
+        <div class="ranking-content">
+            <p class="ranking-description">Ordenadas pela diferença entre o valor previsto atual e o previsto há sete dias.</p>
+            <button class="order-button" type="button" data-ranking="offers">Inverter ordem (atual: maiores altas primeiro)</button>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Oferta e itens</th>
+                        <th>Valor real</th>
+                        <th>Previsto há 7 dias</th>
+                        <th>Previsto atual</th>
+                        <th>Variação</th>
+                    </tr>
+                    </thead>
+                    <tbody id="offers-ranking"></tbody>
+                </table>
+            </div>
+            <p id="offers-empty" class="empty-message" hidden></p>
+        </div>
+    </details>
+
+    <details class="ranking-section" id="dolls-section">
+        <summary>Bonecas <span id="dolls-count" class="ranking-count"></span></summary>
+        <div class="ranking-content">
+            <p class="ranking-description">Ordenadas pela diferença entre o valor previsto atual e o previsto há sete dias.</p>
+            <button class="order-button" type="button" data-ranking="dolls">Inverter ordem (atual: maiores altas primeiro)</button>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Boneca</th>
+                        <th>Linha</th>
+                        <th>Previsto há 7 dias</th>
+                        <th>Previsto atual</th>
+                        <th>Variação</th>
+                    </tr>
+                    </thead>
+                    <tbody id="dolls-ranking"></tbody>
+                </table>
+            </div>
+            <p id="dolls-empty" class="empty-message" hidden></p>
+        </div>
+    </details>
+
+    <details class="ranking-section" id="accessories-section">
+        <summary>Acessórios <span id="accessories-count" class="ranking-count"></span></summary>
+        <div class="ranking-content">
+            <p class="ranking-description">Ordenados pela diferença entre o valor previsto atual e o previsto há sete dias.</p>
+            <button class="order-button" type="button" data-ranking="accessories">Inverter ordem (atual: maiores altas primeiro)</button>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Acessório</th>
+                        <th>Boneca</th>
+                        <th>Linha</th>
+                        <th>Previsto há 7 dias</th>
+                        <th>Previsto atual</th>
+                        <th>Variação</th>
+                    </tr>
+                    </thead>
+                    <tbody id="accessories-ranking"></tbody>
+                </table>
+            </div>
+            <p id="accessories-empty" class="empty-message" hidden></p>
+        </div>
+    </details>
+</main>
+
+<script th:src="@{/js/ranking.js(v=1)}" defer></script>
+</body>
+</html>

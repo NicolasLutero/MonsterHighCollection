@@ -13,6 +13,31 @@ main {
     width: 100%;
 }
 
+.page-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 22px max(24px, calc((100% - 1100px) / 2));
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+}
+
+.page-navigation a {
+    color: #333;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.page-navigation a:hover {
+    color: #666;
+}
+
+.page-navigation a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 /* =========================
    CARROSSEL
    ========================= */
@@ -422,6 +447,12 @@ main {
 }
 
 @media (max-width: 600px) {
+
+    .page-navigation {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        padding: 16px 20px;
+    }
 
     .carousel {
         height: 45vw;

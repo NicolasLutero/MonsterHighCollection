@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD - Ofertas</title>
-    <link rel="stylesheet" th:href="@{/css/crud/oferta.css}">
+    <link rel="stylesheet" th:href="@{/css/crud/oferta.css(v=2)}">
 </head>
 <body>
 
@@ -17,6 +17,9 @@
         <a href="/crud/personagem">Personagens</a>
         <a href="/crud/acessorio">Acessórios</a>
         <a href="/crud/oferta" class="active">Ofertas</a>
+        <form action="/logout" method="post">
+            <button type="submit">Logout</button>
+        </form>
     </nav>
 </header>
 
@@ -62,8 +65,8 @@
                     </div>
 
                     <div class="form-field">
-                        <label for="offer-value-predicted">Valor estimado dos itens</label>
-                        <input id="offer-value-predicted" name="valorPrevisto" type="number" step="0.01" value="0.00" readonly>
+                        <label for="offer-value-predicted">Estimativa pela soma dos itens</label>
+                        <input id="offer-value-predicted" type="number" step="0.01" placeholder="Ainda não estimada" readonly>
                     </div>
 
                     <div class="form-field">
@@ -163,9 +166,53 @@
             </table>
         </div>
         <p id="analysis-empty" class="analysis-empty" hidden></p>
+
+        <section class="impact-section" aria-labelledby="impact-title">
+            <h3 id="impact-title">Influência desta oferta nas estimativas</h3>
+            <p>
+                Simula o recálculo com todas as ofertas e esta oferta, sem salvar alterações.
+                Exibe itens e ofertas com variação de pelo menos 1%.
+            </p>
+            <button id="analyze-impact-button" class="secondary-button" type="button">
+                Ver influência desta oferta
+            </button>
+            <p id="impact-status" class="impact-status" role="status" hidden></p>
+            <div id="impact-results" class="impact-results" hidden>
+                <section>
+                    <h4>Bonecas</h4>
+                    <div class="analysis-table-container">
+                        <table class="analysis-table impact-table">
+                            <thead><tr><th>Item</th><th>Valor anterior</th><th>Novo valor</th><th>Variação</th></tr></thead>
+                            <tbody id="impact-dolls"></tbody>
+                        </table>
+                    </div>
+                    <p id="impact-dolls-empty" class="analysis-empty" hidden></p>
+                </section>
+                <section>
+                    <h4>Acessórios</h4>
+                    <div class="analysis-table-container">
+                        <table class="analysis-table impact-table">
+                            <thead><tr><th>Item</th><th>Valor anterior</th><th>Novo valor</th><th>Variação</th></tr></thead>
+                            <tbody id="impact-accessories"></tbody>
+                        </table>
+                    </div>
+                    <p id="impact-accessories-empty" class="analysis-empty" hidden></p>
+                </section>
+                <section>
+                    <h4>Ofertas</h4>
+                    <div class="analysis-table-container">
+                        <table class="analysis-table impact-table">
+                            <thead><tr><th>Oferta</th><th>Data</th><th>Item mais caro</th><th>Estimativa anterior</th><th>Nova estimativa</th><th>Variação</th></tr></thead>
+                            <tbody id="impact-offers"></tbody>
+                        </table>
+                    </div>
+                    <p id="impact-offers-empty" class="analysis-empty" hidden></p>
+                </section>
+            </div>
+        </section>
     </div>
 </section>
 
-<script th:src="@{/js/crud/oferta.js(v=6)}" defer></script>
+<script th:src="@{/js/crud/oferta.js(v=9)}" defer></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ public final class MigrationRunner {
         return propertyValue == null || propertyValue.isBlank() ? null : propertyValue;
     }
 
-    private static void executeMigrations(Connection connection) throws Exception {
+    static void executeMigrations(Connection connection) throws Exception {
         boolean previousAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(true);
         try {

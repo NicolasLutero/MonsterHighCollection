@@ -106,6 +106,9 @@ public class VariacaoService {
     }
 
     private Map<String, Object> mapaLinha(Colecao colecao) {
+        if (colecao == null) {
+            return null;
+        }
         Map<String, Object> linha = new HashMap<>();
         linha.put("idmh", colecao.getIdmh());
         linha.put("nome", colecao.getNome());

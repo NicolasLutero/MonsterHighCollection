@@ -243,6 +243,62 @@ body.analysis-open {
     text-align: center;
 }
 
+.impact-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #ddd;
+}
+
+.impact-section h3,
+.impact-results h4 {
+    margin: 0;
+}
+
+.impact-section > p {
+    margin: 0;
+    color: #555;
+    line-height: 1.5;
+}
+
+.impact-status {
+    margin: 0;
+    padding: 12px;
+    border-radius: 7px;
+    background: #f5f5f5;
+}
+
+.impact-status.success,
+.impact-up {
+    color: #176b35;
+    background: #f1faf3;
+}
+
+.impact-status.error,
+.impact-down {
+    color: #a32121;
+    background: #fff4f4;
+}
+
+.impact-results {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.impact-results section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.impact-table th,
+.impact-table td {
+    white-space: normal !important;
+}
+
 @media (max-width: 700px) {
     .selected-item {
         grid-template-columns: minmax(0, 1fr) auto;

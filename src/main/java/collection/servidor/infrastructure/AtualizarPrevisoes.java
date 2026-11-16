@@ -3,93 +3,80 @@ package collection.servidor.infrastructure;
 import collection.servidor.infrastructure.BD.DaoAcessorio;
 import collection.servidor.infrastructure.BD.DaoBoneca;
 import collection.servidor.infrastructure.BD.DaoOferta;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Component
 public class AtualizarPrevisoes {
-    public static void ajustaValoresPrevistos(DaoOferta daoOferta, DaoBoneca daoBoneca, DaoAcessorio daoAcessorio) {
-        ObjectMapper objectMapper = new ObjectMapper();
 
+    private final DaoOferta daoOferta;
+    private final DaoBoneca daoBoneca;
+    private final DaoAcessorio daoAcessorio;
+    private final EstimadorPrecoClient estimadorPrecoClient;
+
+    public AtualizarPrevisoes(
+            DaoOferta daoOferta,
+            DaoBoneca daoBoneca,
+            DaoAcessorio daoAcessorio,
+            EstimadorPrecoClient estimadorPrecoClient) {
+        this.daoOferta = daoOferta;
+        this.daoBoneca = daoBoneca;
+        this.daoAcessorio = daoAcessorio;
+        this.estimadorPrecoClient = estimadorPrecoClient;
+    }
+
+    public void atualizar() {
         try {
-            Map<String, Object> ofertas =
-                    daoOferta.montarBodyRequisicao();
-
-            String body = objectMapper.writeValueAsString(ofertas);
-
-            HttpRequest requisicao = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:5001/analisar"))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body))
-                    .build();
-
-            HttpClient cliente = HttpClient.newHttpClient();
-
-            HttpResponse<String> resposta = cliente.send(
-                    requisicao,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-
-
-            if (resposta.statusCode() < 200 || resposta.statusCode() >= 300) {
-                return;
+            Map<String, Object> resultado =
+                    estimadorPrecoClient.analisar(daoOferta.montarBodyRequisicao());
+            Object seriesObjeto = resultado.get("series_temporais");
+            if (!(seriesObjeto instanceof Map<?, ?> series)) {
+                throw new IllegalStateException(
+                        "A resposta do estimador não contém series_temporais.");
             }
 
-            Map<String, Object> resultado = objectMapper.readValue(
-                    resposta.body(),
-                    new com.fasterxml.jackson.core.type.TypeReference<
-                            Map<String, Object>>() {}
-            );
+            Map<Integer, Float> valoresBonecas = new HashMap<>();
+            Map<Integer, Float> valoresAcessorios = new HashMap<>();
+            Map<Integer, BigDecimal> variacoesBonecas = new HashMap<>();
+            Map<Integer, BigDecimal> variacoesAcessorios = new HashMap<>();
 
-            Map<String, Object> series =
-                    (Map<String, Object>) resultado.get("series_temporais");
-
-            Map<Integer, Float> valoresBonecas = new java.util.HashMap<>();
-            Map<Integer, Float> valoresAcessorios = new java.util.HashMap<>();
-            Map<Integer, BigDecimal> variacoesBonecas = new java.util.HashMap<>();
-            Map<Integer, BigDecimal> variacoesAcessorios = new java.util.HashMap<>();
-
-            for (Map.Entry<String, Object> entrada : series.entrySet()) {
-
-                String identificador = entrada.getKey();
-
-                List<Map<String, Object>> historico =
-                        (List<Map<String, Object>>) entrada.getValue();
+            for (Map.Entry<?, ?> entrada : series.entrySet()) {
+                if (!(entrada.getKey() instanceof String identificador)
+                        || !(entrada.getValue() instanceof List<?> historico)) {
+                    throw new IllegalArgumentException(
+                            "A série do estimador possui um identificador ou histórico inválido.");
+                }
 
                 Map<String, Object> registroAtual = historico.stream()
+                        .filter(Map.class::isInstance)
+                        .map(registro -> (Map<String, Object>) registro)
                         .max(java.util.Comparator.comparing(
-                                registro -> LocalDate.parse((String) registro.get("data"))
-                        ))
+                                registro -> LocalDate.parse((String) registro.get("data"))))
                         .orElse(null);
-
                 if (registroAtual == null) {
                     continue;
                 }
 
                 BigDecimal valorAtual = valorEstimado(registroAtual);
-                BigDecimal variacao = calcularVariacao(historico, registroAtual);
+                BigDecimal variacao = calcularVariacao(
+                        historico.stream()
+                                .filter(Map.class::isInstance)
+                                .map(registro -> (Map<String, Object>) registro)
+                                .toList(),
+                        registroAtual);
 
                 if (identificador.startsWith("B(")) {
-                    int idmh = Integer.parseInt(
-                            identificador.substring(2, identificador.length() - 1)
-                    );
+                    int idmh = idDoIdentificador(identificador);
                     valoresBonecas.put(idmh, valorAtual.floatValue());
                     variacoesBonecas.put(idmh, variacao);
-
                 } else if (identificador.startsWith("A(")) {
-                    int idmh = Integer.parseInt(
-                            identificador.substring(2, identificador.length() - 1)
-                    );
+                    int idmh = idDoIdentificador(identificador);
                     valoresAcessorios.put(idmh, valorAtual.floatValue());
                     variacoesAcessorios.put(idmh, variacao);
                 }
@@ -98,23 +85,17 @@ public class AtualizarPrevisoes {
             daoBoneca.atualizarValoresEstimados(valoresBonecas, variacoesBonecas);
             daoAcessorio.atualizarValoresEstimados(valoresAcessorios, variacoesAcessorios);
             daoOferta.atualizarValoresPrevistosPelosItens();
-
         } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Erro ao atualizar os valores estimados no banco.", e
-            );
-
-        } catch (IOException e) {
-            throw new RuntimeException(
-                    "Erro ao processar a comunicação com o estimador.", e
-            );
-
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException(
-                    "Requisição ao estimador interrompida.", e
-            );
+            throw new IllegalStateException(
+                    "Erro ao consultar ou atualizar os valores estimados no banco.", e);
         }
+    }
+
+    private int idDoIdentificador(String identificador) {
+        if (!identificador.endsWith(")")) {
+            throw new IllegalArgumentException("Identificador de item inválido: " + identificador);
+        }
+        return Integer.parseInt(identificador.substring(2, identificador.length() - 1));
     }
 
     @SuppressWarnings("unchecked")
@@ -134,8 +115,7 @@ public class AtualizarPrevisoes {
                 .filter(registro -> !LocalDate.parse((String) registro.get("data"))
                         .isAfter(dataAtual.minusDays(7)))
                 .max(java.util.Comparator.comparing(
-                        registro -> LocalDate.parse((String) registro.get("data"))
-                ))
+                        registro -> LocalDate.parse((String) registro.get("data"))))
                 .map(AtualizarPrevisoes::valorEstimado)
                 .orElse(null);
         return valorAnterior == null ? null : valorEstimado(registroAtual).subtract(valorAnterior);

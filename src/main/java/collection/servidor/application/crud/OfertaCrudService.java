@@ -48,7 +48,7 @@ public class OfertaCrudService {
 
     @Transactional
     public Map<String, Object> salvar(OfertaCrudForm form) throws SQLException {
-        if (form.valor() == null || form.valor() < 0) {
+        if (form.valor() == null || !Double.isFinite(form.valor()) || form.valor() < 0) {
             throw new IllegalArgumentException("Valor da oferta é obrigatório.");
         }
 
@@ -82,6 +82,15 @@ public class OfertaCrudService {
         }
 
         return converterParaMapa(oferta);
+    }
+
+    public BigDecimal estimar(OfertaEstimativaForm form) throws SQLException {
+        List<ItemSelecionado> bonecas = validarItens(form.bonecas(), "boneca");
+        List<ItemSelecionado> acessorios = validarItens(form.acessorios(), "acessório");
+        if (bonecas.isEmpty() && acessorios.isEmpty()) {
+            throw new IllegalArgumentException("Adicione ao menos um item para calcular a estimativa.");
+        }
+        return calcularValorPrevisto(bonecas, acessorios);
     }
 
     public void excluir(int idmh) throws SQLException {
@@ -167,8 +176,11 @@ public class OfertaCrudService {
     public record OfertaCrudForm(
             Integer idmh,
             Double valor,
-            Double valorPrevisto,
             LocalDate data,
+            List<ItemOfertaForm> bonecas,
+            List<ItemOfertaForm> acessorios) {}
+
+    public record OfertaEstimativaForm(
             List<ItemOfertaForm> bonecas,
             List<ItemOfertaForm> acessorios) {}
 

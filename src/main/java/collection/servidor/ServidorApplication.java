@@ -6,8 +6,17 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ServidorApplication {
 
-	static void main(String[] args) {
-		SpringApplication.run(ServidorApplication.class, args);
-	}
+    public static void main(String[] args) {
+        start(args, SpringApplication::run);
+    }
+
+    static void start(String[] args, ApplicationStarter starter) {
+        starter.start(ServidorApplication.class, args);
+    }
+
+    @FunctionalInterface
+    interface ApplicationStarter {
+        void start(Class<?> source, String[] args);
+    }
 
 }

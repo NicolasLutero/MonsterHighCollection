@@ -40,6 +40,15 @@ const elements = {
     analysisDifferenceCard: document.getElementById("analysis-difference-card"),
     analysisItems: document.getElementById("analysis-items"),
     analysisEmpty: document.getElementById("analysis-empty"),
+    analyzeImpactButton: document.getElementById("analyze-impact-button"),
+    impactStatus: document.getElementById("impact-status"),
+    impactResults: document.getElementById("impact-results"),
+    impactDolls: document.getElementById("impact-dolls"),
+    impactAccessories: document.getElementById("impact-accessories"),
+    impactOffers: document.getElementById("impact-offers"),
+    impactDollsEmpty: document.getElementById("impact-dolls-empty"),
+    impactAccessoriesEmpty: document.getElementById("impact-accessories-empty"),
+    impactOffersEmpty: document.getElementById("impact-offers-empty"),
     navbar: document.querySelector(".navbar"),
     page: document.querySelector(".crud-page")
 };
@@ -60,6 +69,7 @@ function prepararEventos() {
     elements.bonecasSearch.addEventListener("input", () => renderizarItensDisponiveis("boneca", elements.bonecasSearch.value));
     elements.acessoriosSearch.addEventListener("input", () => renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value));
     elements.analyzeButton.addEventListener("click", analisarOfertaSelecionada);
+    elements.analyzeImpactButton.addEventListener("click", analisarImpactoOferta);
     elements.closeAnalysisButton.addEventListener("click", fecharPainelAnalise);
 }
 
@@ -126,6 +136,7 @@ function adicionarInstancia(tipo, idmh) {
     const selecao = tipo === "boneca" ? state.bonecasSelecionadas : state.acessoriosSelecionados;
     selecao.push({ idmh, conservacao: 1 });
     renderizarInstancias(tipo);
+    invalidarEstimativa();
     atualizarValorPrevisto();
 }
 
@@ -158,6 +169,7 @@ function renderizarInstancias(tipo) {
         conservacao.setAttribute("aria-label", `Conservação de ${itemCatalogo.nome}`);
         conservacao.addEventListener("input", () => {
             instancia.conservacao = conservacao.value === "" ? null : Number(conservacao.value);
+            invalidarEstimativa();
             atualizarValorPrevisto();
         });
         label.appendChild(conservacao);
@@ -170,6 +182,7 @@ function renderizarInstancias(tipo) {
         remover.addEventListener("click", () => {
             selecao.splice(index, 1);
             renderizarInstancias(tipo);
+            invalidarEstimativa();
             atualizarValorPrevisto();
         });
 
@@ -183,17 +196,11 @@ function renderizarInstancias(tipo) {
 }
 
 function atualizarValorPrevisto() {
-    const valorBonecas = state.bonecasSelecionadas.reduce((total, instancia) => {
-        const boneca = state.bonecas.find((item) => Number(item.idmh) === Number(instancia.idmh));
-        return total + (boneca ? Number(boneca.valor_estimado || 0) * Number(instancia.conservacao || 0) : 0);
-    }, 0);
-    const valorAcessorios = state.acessoriosSelecionados.reduce((total, instancia) => {
-        const acessorio = state.acessorios.find((item) => Number(item.idmh) === Number(instancia.idmh));
-        return total + (acessorio ? Number(acessorio.valor_estimado || 0) * Number(instancia.conservacao || 0) : 0);
-    }, 0);
-
-    elements.valorPrevisto.value = (Math.round((valorBonecas + valorAcessorios) * 100) / 100).toFixed(2);
     atualizarVariacao();
+}
+
+function invalidarEstimativa() {
+    elements.valorPrevisto.value = "";
 }
 
 function atualizarVariacao() {
@@ -240,6 +247,7 @@ function analisarOfertaSelecionada() {
     if (!elements.form.reportValidity()) {
         return;
     }
+    limparResultadoImpacto();
 
     const itens = [
         ...state.bonecasSelecionadas.map((instancia) => {
@@ -277,6 +285,103 @@ function analisarOfertaSelecionada() {
     elements.page.inert = true;
     document.body.classList.add("analysis-open");
     elements.closeAnalysisButton.focus();
+}
+
+async function analisarImpactoOferta() {
+    if (!elements.form.reportValidity()) return;
+
+    const payload = {
+        idmh: elements.id.value ? Number(elements.id.value) : null,
+        valor: Number(elements.valor.value),
+        data: elements.data.value,
+        bonecas: state.bonecasSelecionadas.map(({ idmh, conservacao }) => ({ idmh, conservacao })),
+        acessorios: state.acessoriosSelecionados.map(({ idmh, conservacao }) => ({ idmh, conservacao }))
+    };
+
+    elements.analyzeImpactButton.disabled = true;
+    elements.analyzeImpactButton.textContent = "Analisando influência...";
+    elements.impactStatus.hidden = false;
+    elements.impactStatus.textContent = "Enviando as ofertas ao estimador. Nenhum dado será salvo.";
+    elements.impactStatus.className = "impact-status";
+    elements.impactResults.hidden = true;
+
+    try {
+        const resposta = await fetch("/crud/oferta/api/impacto", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) {
+            throw new Error(resultado.erro || "Não foi possível analisar a influência da oferta.");
+        }
+
+        renderizarGrupoImpacto(resultado.bonecas, elements.impactDolls, elements.impactDollsEmpty);
+        renderizarGrupoImpacto(resultado.acessorios, elements.impactAccessories, elements.impactAccessoriesEmpty);
+        renderizarGrupoImpacto(resultado.ofertas, elements.impactOffers, elements.impactOffersEmpty);
+        elements.impactResults.hidden = false;
+        const quantidade = (resultado.bonecas?.length || 0)
+            + (resultado.acessorios?.length || 0)
+            + (resultado.ofertas?.length || 0);
+        elements.impactStatus.textContent = quantidade === 0
+            ? "Nenhuma boneca, acessório ou oferta variou pelo menos 1%."
+            : `${quantidade} boneca(s), acessório(s) ou oferta(s) variaram pelo menos 1%.`;
+        elements.impactStatus.className = "impact-status success";
+    } catch (erro) {
+        console.error(erro);
+        elements.impactStatus.textContent = erro.message || "Não foi possível analisar a influência da oferta.";
+        elements.impactStatus.className = "impact-status error";
+    } finally {
+        elements.analyzeImpactButton.disabled = false;
+        elements.analyzeImpactButton.textContent = "Ver influência desta oferta";
+    }
+}
+
+function renderizarGrupoImpacto(itens, corpo, mensagemVazia) {
+    corpo.replaceChildren();
+    const linhas = Array.isArray(itens) ? itens : [];
+    mensagemVazia.hidden = linhas.length > 0;
+    mensagemVazia.textContent = linhas.length > 0
+        ? ""
+        : "Nenhuma alteração de pelo menos 1%.";
+
+    linhas.forEach((impacto) => {
+        const linha = document.createElement("tr");
+        linha.className = impacto.direcao === "subiu" ? "impact-up"
+            : impacto.direcao === "desceu" ? "impact-down" : "";
+        const nome = document.createElement("td");
+        nome.textContent = impacto.nome || "Item";
+        const data = document.createElement("td");
+        data.textContent = impacto.data ? formatarData(impacto.data) : "—";
+        const itemMaisCaro = document.createElement("td");
+        itemMaisCaro.textContent = impacto.item_mais_caro
+            ? `${impacto.item_mais_caro.nome} (${formatarMoeda(impacto.item_mais_caro.valor_estimado)})`
+            : "—";
+        const anterior = document.createElement("td");
+        anterior.textContent = formatarMoeda(impacto.valor_anterior);
+        const novo = document.createElement("td");
+        novo.textContent = formatarMoeda(impacto.valor_novo);
+        const variacao = document.createElement("td");
+        const percentual = impacto.variacao_percentual == null
+            ? "percentual indisponível (base zero)"
+            : `${Number(impacto.variacao_percentual) > 0 ? "+" : ""}${Number(impacto.variacao_percentual).toFixed(2).replace(".", ",")}%`;
+        variacao.textContent = `${impacto.variacao_absoluta > 0 ? "+" : ""}${formatarMoeda(impacto.variacao_absoluta)} (${percentual})`;
+        if (corpo === elements.impactOffers) {
+            linha.append(nome, data, itemMaisCaro, anterior, novo, variacao);
+        } else {
+            linha.append(nome, anterior, novo, variacao);
+        }
+        corpo.appendChild(linha);
+    });
+}
+
+function limparResultadoImpacto() {
+    elements.impactStatus.hidden = true;
+    elements.impactStatus.textContent = "";
+    elements.impactResults.hidden = true;
+    elements.impactDolls.replaceChildren();
+    elements.impactAccessories.replaceChildren();
+    elements.impactOffers.replaceChildren();
 }
 
 function renderizarItensAnalise(itens, valorOfertado, valorEstimado) {
@@ -400,6 +505,9 @@ function selecionarOferta(oferta) {
             ? { idmh: Number(item.idmh), conservacao: Number(item.conservacao) }
             : { idmh: Number(item), conservacao: 1 })
         : [];
+    elements.valorPrevisto.value = oferta.valor_previsto == null
+        ? ""
+        : Number(oferta.valor_previsto).toFixed(2);
     renderizarItensDisponiveis("boneca", elements.bonecasSearch.value);
     renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value);
     renderizarInstancias("boneca");
@@ -418,6 +526,7 @@ function novaOferta() {
     state.acessoriosSelecionados = [];
     elements.form.reset();
     elements.id.value = "";
+    elements.valorPrevisto.value = "";
     renderizarItensDisponiveis("boneca", elements.bonecasSearch.value);
     renderizarItensDisponiveis("acessorio", elements.acessoriosSearch.value);
     renderizarInstancias("boneca");

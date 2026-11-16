@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Monster High Collection</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+<main class="login-page">
+    <form class="login-card" action="/login" method="post">
+        <h1>Acesso ao CRUD</h1>
+        <p>Entre para gerenciar a coleção.</p>
+
+        <div class="error-message" th:if="${erro}" th:text="${erro}" role="alert"></div>
+
+        <label for="usuario">Usuário</label>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" required autofocus>
+
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>
