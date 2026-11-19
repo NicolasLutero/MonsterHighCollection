@@ -1,5 +1,14 @@
 HELP.md
 target/
+Mobile/node_modules/
+Mobile/dist/
+Mobile/__pycache__/
+Mobile/.env
+Mobile/android/.gradle/
+Mobile/android/local.properties
+Mobile/android/**/build/
+Mobile/android/.externalNativeBuild/
+Mobile/android/.cxx/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -31,4 +40,4 @@ build/
 
 ### VS Code ###
 .vscode/
-/src/test/java/collection/servidor/BDBuilder/guardado/
+/Web/src/test/java/collection/servidor/BDBuilder/guardado/

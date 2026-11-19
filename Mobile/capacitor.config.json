@@ -1,0 +1,9 @@
+{
+  "appId": "collection.monsterhigh.mobile",
+  "appName": "Monster High Collection",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

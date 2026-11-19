@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#21142e" />
+    <meta name="description" content="Seu catálogo pessoal Monster High." />
+    <title>Monster High Collection</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+        <div class="brand-mark" aria-hidden="true">MH</div>
+        <p class="eyebrow">Monster High Collection</p>
+        <h1 id="auth-title">Bem-vinda de volta</h1>
+        <p id="auth-description" class="muted"></p>
+
+        <form id="setup-form" class="auth-form" hidden>
+          <label for="profile-name">Como podemos te chamar?</label>
+          <input id="profile-name" name="name" autocomplete="name" maxlength="60" required />
+          <label for="setup-password">Crie uma senha</label>
+          <input id="setup-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+          <label for="confirm-password">Confirme a senha</label>
+          <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+          <button class="primary-button" type="submit">Criar meu acesso</button>
+        </form>
+
+        <form id="login-form" class="auth-form" hidden>
+          <label for="login-password">Senha</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          <button class="primary-button" type="submit">Entrar</button>
+        </form>
+
+        <p id="auth-error" class="error-message" role="alert" hidden></p>
+        <p class="privacy-note">Seu perfil e a verificação da senha ficam neste dispositivo.</p>
+      </section>
+
+      <section id="catalog-screen" class="catalog-screen" hidden>
+        <header class="app-header">
+          <div>
+            <p class="eyebrow">Monster High Collection</p>
+            <h1>Olá, <span id="profile-greeting"></span></h1>
+          </div>
+          <div class="header-actions">
+            <button id="server-settings-toggle" class="icon-button" type="button" aria-expanded="false">Servidor</button>
+            <button id="lock-button" class="icon-button" type="button" aria-label="Bloquear aplicativo">Sair</button>
+          </div>
+        </header>
+
+        <section class="server-panel" aria-live="polite">
+          <div id="connection-indicator" class="connection-indicator" data-state="checking">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <strong id="connection-label">Conectando ao servidor...</strong>
+            <span id="scan-countdown" class="scan-countdown">Nova verificação em instantes</span>
+          </div>
+          <p id="connection-detail" class="connection-detail" role="status" hidden></p>
+          <form id="server-settings" class="server-settings" hidden>
+            <label for="server-url">Endereço do servidor</label>
+            <p class="settings-help">No celular, informe o IP do computador e a porta 8080. Os dois dispositivos precisam estar na mesma rede Wi-Fi.</p>
+            <input id="server-url" name="url" type="url" inputmode="url" placeholder="http://192.168.1.20:8080" autocomplete="url" required />
+            <div class="settings-actions">
+              <button class="primary-button compact-button" type="submit">Salvar e conectar</button>
+              <button id="server-settings-cancel" class="text-button" type="button">Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="catalog-heading" aria-labelledby="catalog-title">
+          <div>
+            <p class="eyebrow">Explore o universo</p>
+            <h2 id="catalog-title">Catálogo de bonecas</h2>
+          </div>
+          <span id="doll-count" class="count-badge">—</span>
+        </section>
+
+        <label class="search-box" for="catalog-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="catalog-search" type="search" placeholder="Buscar boneca, coleção ou personagem" autocomplete="off" />
+        </label>
+
+        <p id="catalog-status" class="status-message" role="status">Carregando catálogo...</p>
+        <div id="dolls-grid" class="dolls-grid" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
