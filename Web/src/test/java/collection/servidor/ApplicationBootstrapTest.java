@@ -33,7 +33,8 @@ class ApplicationBootstrapTest {
     void mainStartsTheApplicationWithoutRunningStartupRecalculationWhenDisabled() {
         ServidorApplication.main(new String[]{
                 "--spring.main.web-application-type=none",
-                "--estimador.recalcular-ao-iniciar=false"
+                "--estimador.recalcular-ao-iniciar=false",
+                "--estimador.servico.embutido.enabled=false"
         });
     }
 

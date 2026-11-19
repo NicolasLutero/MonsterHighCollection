@@ -30,6 +30,15 @@ grava payload, resposta ou diagnósticos no log do estimador, e não persiste
 estimativas no banco. O recálculo persistente continua ocorrendo na inicialização
 do sistema.
 
+O serviço estimador é iniciado junto com o servidor a partir do executável
+PyInstaller em `Web/servico-estimador/estimador-preco.exe`. O Java aguarda a
+API local ficar pronta antes de concluir a inicialização e encerra o processo
+do estimador ao desligar. O arquivo de auditoria é gravado em
+`Web/servico-estimador/logs/auditoria.jsonl`. Para substituir o executável ou
+ajustar host/porta, use `estimador.servico.executavel`,
+`estimador.servico.host` e `estimador.servico.porta`; o início automático pode
+ser desativado com `estimador.servico.embutido.enabled=false`.
+
 Para executar automaticamente todos os testes e exibir os resultados agrupados
 por pacote, classe e caso de teste, execute na pasta `Web`:
 

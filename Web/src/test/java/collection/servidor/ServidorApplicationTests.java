@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-@SpringBootTest
+@SpringBootTest(properties = "estimador.servico.embutido.enabled=false")
 public class ServidorApplicationTests {
 
     private static final String GREEN = "\u001B[92m";
