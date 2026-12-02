@@ -35,51 +35,97 @@
         <p class="privacy-note">Seu perfil e a verificação da senha ficam neste dispositivo.</p>
       </section>
 
-      <section id="catalog-screen" class="catalog-screen" hidden>
+      <section id="app-screen" class="app-screen" hidden>
         <header class="app-header">
           <div>
             <p class="eyebrow">Monster High Collection</p>
             <h1>Olá, <span id="profile-greeting"></span></h1>
           </div>
           <div class="header-actions">
-            <button id="server-settings-toggle" class="icon-button" type="button" aria-expanded="false">Servidor</button>
             <button id="lock-button" class="icon-button" type="button" aria-label="Bloquear aplicativo">Sair</button>
           </div>
         </header>
 
-        <section class="server-panel" aria-live="polite">
-          <div id="connection-indicator" class="connection-indicator" data-state="checking">
-            <span class="connection-dot" aria-hidden="true"></span>
-            <strong id="connection-label">Conectando ao servidor...</strong>
-            <span id="scan-countdown" class="scan-countdown">Nova verificação em instantes</span>
-          </div>
-          <p id="connection-detail" class="connection-detail" role="status" hidden></p>
-          <form id="server-settings" class="server-settings" hidden>
+        <p id="library-error" class="connection-lost" role="alert" hidden></p>
+        <p id="app-feedback" class="app-feedback" role="status" hidden></p>
+        <p id="screen-indicator" class="screen-indicator" aria-live="polite">Servidor · deslize para navegar</p>
+
+        <div id="swipe-stage" class="swipe-stage" tabindex="0" aria-label="Telas do aplicativo. Deslize para a esquerda ou direita para navegar.">
+        <section id="server-screen" class="app-page" aria-label="Servidor">
+          <p class="eyebrow">Conexão e atualizações</p>
+          <h2 class="screen-title">Configurar servidor</h2>
+          <section class="server-panel" aria-live="polite">
+            <div id="connection-indicator" class="connection-indicator" data-state="checking">
+              <span class="connection-dot" aria-hidden="true"></span>
+              <strong id="connection-label">Verificando servidor...</strong>
+              <span id="scan-countdown" class="scan-countdown">Nova verificação em instantes</span>
+            </div>
+            <p id="connection-detail" class="connection-detail" role="status" hidden></p>
+          </section>
+
+          <form id="server-settings" class="server-settings">
             <label for="server-url">Endereço do servidor</label>
             <p class="settings-help">No celular, informe o IP do computador e a porta 8080. Os dois dispositivos precisam estar na mesma rede Wi-Fi.</p>
             <input id="server-url" name="url" type="url" inputmode="url" placeholder="http://192.168.1.20:8080" autocomplete="url" required />
-            <div class="settings-actions">
-              <button class="primary-button compact-button" type="submit">Salvar e conectar</button>
-              <button id="server-settings-cancel" class="text-button" type="button">Cancelar</button>
-            </div>
+            <button class="primary-button compact-button" type="submit">Salvar e conectar</button>
           </form>
+
+          <button id="check-server-button" class="secondary-button" type="button">Verificar conexão agora</button>
+
+          <section class="download-panel" aria-labelledby="download-title">
+            <h3 id="download-title">Aplicativo Android</h3>
+            <p class="settings-help">Baixe o APK disponibilizado pelo servidor para instalar ou atualizar o aplicativo.</p>
+            <a id="apk-download" class="download-button" href="#">Baixar APK</a>
+          </section>
         </section>
 
-        <section class="catalog-heading" aria-labelledby="catalog-title">
-          <div>
-            <p class="eyebrow">Explore o universo</p>
-            <h2 id="catalog-title">Catálogo de bonecas</h2>
-          </div>
-          <span id="doll-count" class="count-badge">—</span>
+        <section id="catalog-screen" class="app-page" aria-label="Catálogo" hidden>
+          <p id="connection-lost" class="connection-lost" role="alert" hidden>
+            <span id="connection-lost-message"></span>
+            <span>Deslize até a tela Servidor para verificar a conexão.</span>
+          </p>
+
+          <section class="catalog-heading" aria-labelledby="catalog-title">
+            <div>
+              <p class="eyebrow">Explore o universo</p>
+              <h2 id="catalog-title">Catálogo de bonecas</h2>
+            </div>
+            <span id="doll-count" class="count-badge">—</span>
+          </section>
+
+          <label class="search-box" for="catalog-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="catalog-search" type="search" placeholder="Buscar boneca, coleção ou personagem" autocomplete="off" />
+          </label>
+
+          <p id="catalog-status" class="status-message" role="status">Carregando catálogo...</p>
+          <div id="dolls-grid" class="dolls-grid" aria-live="polite"></div>
         </section>
 
-        <label class="search-box" for="catalog-search">
-          <span aria-hidden="true">⌕</span>
-          <input id="catalog-search" type="search" placeholder="Buscar boneca, coleção ou personagem" autocomplete="off" />
-        </label>
+        <section id="wishlist-screen" class="app-page" aria-label="Whish List" hidden>
+          <section class="catalog-heading">
+            <div>
+              <p class="eyebrow">O que falta na coleção</p>
+              <h2>Whish List</h2>
+            </div>
+            <span id="wishlist-count" class="count-badge">0</span>
+          </section>
+          <p id="wishlist-empty" class="status-message">Sua Whish List está vazia.</p>
+          <div id="wishlist-grid" class="library-grid"></div>
+        </section>
 
-        <p id="catalog-status" class="status-message" role="status">Carregando catálogo...</p>
-        <div id="dolls-grid" class="dolls-grid" aria-live="polite"></div>
+        <section id="collection-screen" class="app-page" aria-label="Coleção Pessoal" hidden>
+          <section class="catalog-heading">
+            <div>
+              <p class="eyebrow">As bonecas que você tem</p>
+              <h2>Coleção Pessoal</h2>
+            </div>
+            <span id="collection-count" class="count-badge">0</span>
+          </section>
+          <p id="collection-empty" class="status-message">Sua coleção pessoal está vazia.</p>
+          <div id="collection-grid" class="library-grid"></div>
+        </section>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/main.js"></script>

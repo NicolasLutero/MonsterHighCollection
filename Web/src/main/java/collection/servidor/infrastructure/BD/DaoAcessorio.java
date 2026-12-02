@@ -133,6 +133,24 @@ public class DaoAcessorio {
         return acessorios;
     }
 
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getByBonecaId(int bonecaIdmh) throws SQLException {
+        return acessorioRepo.findByBoneca_Idmh(bonecaIdmh).stream()
+                .sorted(Comparator.comparing(AcessorioOrm::getNome))
+                .map(a -> {
+                    Map<String, Object> acessorio = new HashMap<>();
+                    acessorio.put("idmh", a.getIdmh());
+                    acessorio.put("nome", a.getNome());
+                    acessorio.put("boneca_idmh", bonecaIdmh);
+                    acessorio.put("valor_estimado",
+                            a.getValorEstimado() != null ? a.getValorEstimado().doubleValue() : 0.0);
+                    acessorio.put("variacao_7_dias",
+                            a.getVariacao7Dias() != null ? a.getVariacao7Dias().doubleValue() : null);
+                    return acessorio;
+                })
+                .toList();
+    }
+
     @Transactional
     public void atualizarValoresEstimados(Map<Integer, Float> valores) throws SQLException {
         atualizarValoresEstimados(valores, Map.of());

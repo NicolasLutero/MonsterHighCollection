@@ -62,6 +62,15 @@ class DaoAcessorioTest {
         assertEquals(2, porBoneca.get(0).get("boneca_idmh"));
         assertEquals(0.0, porBoneca.get(1).get("valor_estimado"));
         assertNull(porBoneca.get(1).get("variacao_7_dias"));
+        when(repo.findByBoneca_Idmh(2)).thenReturn(List.of(
+                new AcessorioOrm(11, "Zíper", boneca, null), existing));
+        List<Map<String, Object>> porBonecaId = dao.getByBonecaId(2);
+        assertEquals(List.of("Bolsa", "Zíper"),
+                porBonecaId.stream().map(accessory -> accessory.get("nome")).toList());
+        assertEquals(2, porBonecaId.get(0).get("boneca_idmh"));
+        assertEquals(1.0, porBonecaId.get(0).get("valor_estimado"));
+        assertEquals(1.0, porBonecaId.get(0).get("variacao_7_dias"));
+        assertEquals(0.0, porBonecaId.get(1).get("valor_estimado"));
 
         dao.atualizar(8, "Bolsa nova", 2, 5.25);
         assertEquals("Bolsa nova", existing.getNome());

@@ -7,3 +7,5 @@ O repositório contém duas aplicações:
 
 O app mobile usa a API do servidor em `GET /api/mobile/v1/catalog/dolls`.
 Configure a URL da API em `Mobile/.env` antes de executar ou empacotar o app.
+O servidor também disponibiliza o APK em `GET /api/mobile/v1/app/download`;
+`MOBILE_APK_PATH` pode apontar para o arquivo APK publicado.

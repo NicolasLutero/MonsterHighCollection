@@ -104,4 +104,12 @@ public class ConsultaService {
             throw new RuntimeException("Erro ao buscar acessorios da boneca.", e);
         }
     }
+
+    public List<Map<String, Object>> listarAcessoriosBoneca(int bonecaIdmh) {
+        try {
+            return daoAcessorio.getByBonecaId(bonecaIdmh);
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao buscar acessórios da boneca.", e);
+        }
+    }
 }

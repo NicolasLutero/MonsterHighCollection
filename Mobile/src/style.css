@@ -190,8 +190,42 @@ p {
   gap: 8px;
 }
 
+.screen-indicator {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.swipe-stage {
+  min-width: 0;
+  min-height: max(360px, calc(100dvh - 190px));
+  touch-action: pan-y;
+}
+
+.app-page {
+  min-width: 0;
+}
+
+.app-feedback {
+  margin: 0 0 12px;
+  padding: 11px 13px;
+  border: 1px solid #d6c6e2;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--plum);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.screen-title {
+  margin: 0 0 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+}
+
 .server-panel {
-  margin-bottom: 27px;
+  margin-bottom: 22px;
   padding: 13px 15px;
   border: 1px solid #eae2ed;
   border-radius: 15px;
@@ -255,9 +289,10 @@ p {
 .server-settings {
   display: grid;
   gap: 8px;
-  margin-top: 15px;
-  padding-top: 14px;
-  border-top: 1px solid #f0eaf1;
+  padding: 17px;
+  border: 1px solid #eae2ed;
+  border-radius: 15px;
+  background: #fff;
 }
 
 .server-settings label {
@@ -294,6 +329,61 @@ p {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.secondary-button,
+.download-button {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 13px;
+  padding: 0 16px;
+  border: 1px solid #e6dce9;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--plum);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.download-panel {
+  margin-top: 27px;
+  padding: 17px;
+  border: 1px solid #eae2ed;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.download-panel h3 {
+  margin-bottom: 7px;
+  font-size: 15px;
+}
+
+.download-button {
+  border: 0;
+  background: linear-gradient(110deg, var(--plum), #873b83);
+  color: #fff;
+}
+
+.connection-lost {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 20px;
+  padding: 13px 15px;
+  border: 1px solid #f0cdd5;
+  border-radius: 14px;
+  background: #fff3f5;
+  color: #a63d56;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.connection-lost .text-button {
+  justify-self: start;
+  font-size: 12px;
 }
 
 .compact-button {
@@ -369,15 +459,48 @@ p {
 }
 
 .doll-card {
-  display: flex;
   min-width: 0;
-  align-items: center;
-  gap: 14px;
-  padding: 15px;
+  overflow: hidden;
   border: 1px solid #f0eaf1;
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 6px 18px #35203e08;
+}
+
+.doll-summary {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.doll-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 13px 13px;
+}
+
+.doll-actions .secondary-button,
+.doll-actions .primary-button {
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 7px 8px;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.doll-summary:focus-visible {
+  outline: 3px solid #b87ac0;
+  outline-offset: -3px;
 }
 
 .doll-monogram {
@@ -399,17 +522,31 @@ p {
   flex: 1;
 }
 
-.doll-details h3 {
+.doll-toggle {
+  flex: 0 0 auto;
+  color: var(--plum);
+  font-size: 20px;
+  transition: transform 0.15s;
+}
+
+.doll-summary[aria-expanded="true"] .doll-toggle {
+  transform: rotate(180deg);
+}
+
+.doll-name {
+  display: block;
   overflow: hidden;
   margin: 0 0 3px;
   color: #32213c;
   font-size: 15px;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .doll-collection,
 .doll-characters {
+  display: block;
   overflow: hidden;
   margin: 0;
   color: var(--muted);
@@ -423,6 +560,7 @@ p {
 }
 
 .doll-price {
+  display: block;
   margin: 9px 0 0;
   color: var(--plum);
   font-size: 13px;
@@ -442,6 +580,180 @@ p {
 
 .variation.negative {
   color: #b44965;
+}
+
+.accessories-panel {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #f0eaf1;
+  background: #fdfbfe;
+}
+
+.accessories-panel h4 {
+  margin: 0 0 10px;
+  color: var(--plum);
+  font-size: 12px;
+}
+
+.accessories-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accessory-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #4c4053;
+  font-size: 12px;
+}
+
+.accessory-price {
+  flex: 0 0 auto;
+  color: var(--plum);
+  font-weight: 700;
+}
+
+.accessories-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.library-grid {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+}
+
+.library-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #f0eaf1;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px #35203e08;
+}
+
+.library-doll-summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.note-label {
+  display: grid;
+  gap: 7px;
+  margin-top: 15px;
+  color: #4c4053;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.note-input {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid #e7e0e9;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #281d32;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.note-input:focus {
+  border-color: #b87ac0;
+  box-shadow: 0 0 0 3px #b87ac026;
+}
+
+.library-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.library-actions .primary-button {
+  min-height: 42px;
+  margin: 0;
+}
+
+.library-actions .text-button {
+  font-size: 11px;
+}
+
+.owned-count {
+  margin: 13px 0 4px;
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collection-copy {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid #eee6f0;
+  border-radius: 13px;
+  background: #fdfbfe;
+}
+
+.collection-copy h3 {
+  margin: 0;
+  color: var(--plum);
+  font-size: 12px;
+}
+
+.collection-copy .note-label {
+  margin-top: 11px;
+}
+
+.accessory-checklist {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 11px;
+  border: 1px solid #e7e0e9;
+  border-radius: 11px;
+}
+
+.accessory-checklist legend {
+  padding: 0 5px;
+  color: #4c4053;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.accessory-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4c4053;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.accessory-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--plum);
+}
+
+.remove-copy {
+  margin-top: 12px;
+  font-size: 11px;
+}
+
+.collection-card > .secondary-button {
+  width: 100%;
 }
 
 .text-button {

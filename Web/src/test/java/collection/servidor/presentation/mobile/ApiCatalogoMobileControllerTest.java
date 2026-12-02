@@ -36,4 +36,15 @@ class ApiCatalogoMobileControllerTest {
 
         assertEquals(Map.of("status", "UP"), controller.health());
     }
+
+    @Test
+    void listsAccessoriesForTheRequestedDoll() {
+        ConsultaService service = mock(ConsultaService.class);
+        ApiCatalogoMobileController controller = new ApiCatalogoMobileController(service);
+        List<Map<String, Object>> accessories = List.of(Map.of("idmh", 2, "nome", "Bolsa"));
+        when(service.listarAcessoriosBoneca(1)).thenReturn(accessories);
+
+        assertEquals(accessories, controller.listarAcessorios(1));
+        verify(service).listarAcessoriosBoneca(1);
+    }
 }

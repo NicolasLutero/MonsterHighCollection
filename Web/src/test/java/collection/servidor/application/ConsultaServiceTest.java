@@ -52,6 +52,7 @@ class ConsultaServiceTest {
         when(daoBoneca.getByColecoesAndPersonagens(List.of("Sweet 1600"), List.of("Frankie")))
                 .thenReturn(List.of(Map.of("idmh", 1)));
         when(daoAcessorio.getByBonecaNome("Draculaura")).thenReturn(List.of(Map.of("idmh", 2)));
+        when(daoAcessorio.getByBonecaId(1)).thenReturn(List.of(Map.of("idmh", 3)));
 
         assertEquals(List.of(2020), service.listarAnos());
         assertEquals(List.of("Filme"), service.listarObrasColecaoAno(null));
@@ -63,6 +64,8 @@ class ConsultaServiceTest {
         assertEquals(List.of(Map.of("idmh", 1)),
                 service.listarBonecasColecoesPersonagens(List.of("Sweet 1600"), List.of("Frankie")));
         assertEquals(List.of(Map.of("idmh", 2)), service.listarAcessoriosBoneca("Draculaura"));
+        assertEquals(List.of(Map.of("idmh", 3)), service.listarAcessoriosBoneca(1));
+        verify(daoAcessorio).getByBonecaId(1);
     }
 
     @Test
@@ -84,6 +87,18 @@ class ConsultaServiceTest {
         RuntimeException thrown = assertThrows(RuntimeException.class,
                 () -> service.listarAcessoriosBoneca("Draculaura"));
 
+        assertSame(failure, thrown.getCause());
+    }
+
+    @Test
+    void wrapsAccessoryLookupByDollIdErrorsWithCause() throws Exception {
+        SQLException failure = new SQLException("database unavailable");
+        when(daoAcessorio.getByBonecaId(1)).thenThrow(failure);
+
+        RuntimeException thrown = assertThrows(RuntimeException.class,
+                () -> service.listarAcessoriosBoneca(1));
+
+        assertEquals("Erro ao buscar acessórios da boneca.", thrown.getMessage());
         assertSame(failure, thrown.getCause());
     }
 }

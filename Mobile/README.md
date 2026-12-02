@@ -61,12 +61,35 @@ um novo APK.
 
 `GET /api/mobile/v1/catalog/dolls` retorna as bonecas do catálogo com nome,
 coleção, personagens, valor estimado e variação dos últimos sete dias. A API é
-somente de leitura nesta versão. O app verifica
+somente de leitura para os dados pessoais. O app também usa
+`GET /api/mobile/v1/catalog/dolls/{id}/accessories` para obter os acessórios
+cadastrados de cada boneca. O app verifica
 `GET /api/mobile/v1/catalog/health` a cada cinco segundos e recarrega o catálogo
 quando a conexão é restabelecida.
 
-O endereço do servidor pode ser configurado pelo botão **Servidor** no app.
+O endereço do servidor pode ser configurado pela aba **Servidor** no app.
 Em um celular físico, use o IPv4 do computador na rede Wi-Fi, por exemplo
 `http://192.168.1.20:8080`; `10.0.2.2` é reservado ao emulador Android. O
 servidor precisa estar em execução e o firewall do computador deve permitir
 conexões de entrada na porta 8080 pela rede privada.
+
+## Telas do aplicativo
+
+As telas **Servidor**, **Catálogo**, **Whish List** e **Coleção Pessoal** são
+percorridas deslizando para a esquerda ou direita. **Servidor** configura o
+endereço, mostra o status, permite verificar a conexão manualmente e baixar o
+APK. **Catálogo** lista as bonecas; toque em uma para expandir os acessórios.
+Os detalhes da conexão aparecem no catálogo somente se a conexão cair.
+
+As bonecas da Whish List e da Coleção Pessoal, as anotações, exemplares e
+acessórios conhecidos ficam salvos localmente no dispositivo e continuam
+disponíveis sem conexão. Cada exemplar da coleção tem anotações e checklist de
+acessórios próprios. Os dados pessoais não são enviados nem sincronizados com
+o servidor. O app não mantém uma cópia local do catálogo completo: ao perder a
+conexão, exibe somente bonecas salvas na Whish List ou na Coleção Pessoal.
+
+O servidor disponibiliza o APK em
+`GET /api/mobile/v1/app/download`. Por padrão, ele procura o arquivo em
+`../Mobile/android/app/build/outputs/apk/debug/app-debug.apk`, relativo ao
+diretório de execução do servidor. Configure `MOBILE_APK_PATH` para apontar para
+o APK distribuído em outros ambientes.

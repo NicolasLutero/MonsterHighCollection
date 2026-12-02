@@ -2,6 +2,7 @@ package collection.servidor.presentation.mobile;
 
 import collection.servidor.application.ConsultaService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,5 +27,10 @@ public class ApiCatalogoMobileController {
     @GetMapping("/dolls")
     public List<Map<String, Object>> listarBonecas() {
         return consultaService.listarBonecasColecoesPersonagens(null, null);
+    }
+
+    @GetMapping("/dolls/{dollId}/accessories")
+    public List<Map<String, Object>> listarAcessorios(@PathVariable int dollId) {
+        return consultaService.listarAcessoriosBoneca(dollId);
     }
 }
